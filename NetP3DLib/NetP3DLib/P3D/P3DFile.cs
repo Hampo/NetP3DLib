@@ -167,8 +167,14 @@ public class P3DFile
             throw new InvalidDataException($"Specified file too long. Must be fewer than {int.MaxValue} bytes.");
 
         byte[] signatureBuffer = new byte[4];
-        if (stream.Read(signatureBuffer, 0, 4) != 4)
-            throw new InvalidDataException("Failed to read file signature.");
+        try
+        {
+            stream.ReadExactly(signatureBuffer, 0, 4);
+        }
+        catch (EndOfStreamException ex)
+        {
+            throw new InvalidDataException("Failed to read file signature.", ex);
+        }
         uint signature = BitConverter.ToUInt32(signatureBuffer, 0);
 
         var endianness = (signature == SIGNATURE_SWAP || signature == COMPRESSED_SIGNATURE_SWAP) ? BinaryExtensions.SwappedEndian : BinaryExtensions.DefaultEndian;
@@ -684,8 +690,7 @@ public class P3DFile
         if (!stream.CanWrite)
             throw new ArgumentException("Cannot write to stream.", nameof(stream));
 
-        var compressedBytes = LZR_Compression.CompressFile(this, includeHistory, fast, validate);
-        stream.Write(compressedBytes, 0, compressedBytes.Length);
+        LZR_Compression.CompressFile(this, stream, includeHistory, fast, validate);
         stream.Flush();
     }
 

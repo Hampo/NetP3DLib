@@ -1,4 +1,5 @@
 ﻿using NetP3DLib.P3D.Chunks;
+using NetP3DLib.P3D.Extensions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -204,15 +205,104 @@ public static class LZR_Compression
         }
     }
 
-    /// <summary>
-    /// Converts a <see cref="List{T}"/> of bytes to a compressed <see cref="byte"/> array.
-    /// <para>Note: This will ONLY write <c>Little Endian</c> files.</para>
-    /// </summary>
-    /// <param name="input">The list of bytes to compress.</param>
-    /// <param name="fast">If <c>true</c>, a slightly faster algorithm will be used.<para>Defaults to <c>false</c>.</para></param>
-    /// <returns>A <see cref="byte"/> array containing the compressed bytes of <paramref name="input"/>.</returns>
-    /// <exception cref="InvalidDataException">Thrown if <paramref name="input"/> is not a Little Endian Pure3D file.</exception>
-    public static byte[] CompressFile(IList<byte> input, bool fast = false)
+
+	public static void CompressFile(Stream input, Stream output, bool fast = false)
+	{
+		if (input == null)
+			throw new ArgumentNullException(nameof(input));
+
+		if (output == null)
+			throw new ArgumentNullException(nameof(output));
+
+		if (!input.CanSeek)
+			throw new ArgumentException("The input stream must support seeking, or its length must be supplied.", nameof(input));
+
+		var remaining = input.Length - input.Position;
+
+		if (remaining < 0 || remaining > uint.MaxValue)
+			throw new InvalidDataException("Invalid or unsupported input length.");
+
+		CompressFile(input, output, (uint)remaining, fast);
+	}
+
+	public static void CompressFile(Stream input, Stream output, uint inputLength, bool fast = false)
+	{
+		if (input == null)
+			throw new ArgumentNullException(nameof(input));
+
+		if (output == null)
+			throw new ArgumentNullException(nameof(output));
+
+		if (!input.CanRead)
+			throw new ArgumentException("The input stream must be readable.", nameof(input));
+
+		if (!output.CanWrite)
+			throw new ArgumentException("The output stream must be writable.", nameof(output));
+
+		if (ReferenceEquals(input, output))
+			throw new ArgumentException("Input and output streams cannot be the same stream.");
+
+		if (inputLength < P3DFile.HEADER_SIZE)
+			throw new InvalidDataException("The specified file is too small to be a P3D file.");
+
+		var inputBuffer = new byte[LZR_BLOCK_SIZE];
+		var compressedBuffer = new byte[LZR_BLOCK_SIZE + 64];
+
+		var header = new byte[8];
+
+		var remaining = inputLength;
+		var firstBlock = true;
+
+		while (remaining > 0)
+		{
+			var blockSize = (int)Math.Min(LZR_BLOCK_SIZE, remaining);
+
+			input.ReadExactly(inputBuffer, blockSize);
+
+			if (firstBlock)
+			{
+				uint identifier =
+					(uint)inputBuffer[0] |
+					((uint)inputBuffer[1] << 8) |
+					((uint)inputBuffer[2] << 16) |
+					((uint)inputBuffer[3] << 24);
+
+				if (identifier != P3DFile.SIGNATURE)
+					throw new InvalidDataException("The specified file is not a Little Endian P3D file.");
+
+				WriteUInt32(header, 0, P3DFile.COMPRESSED_SIGNATURE);
+				WriteUInt32(header, 4, inputLength);
+
+				output.Write(header, 0, 8);
+
+				firstBlock = false;
+			}
+
+			int compressedCount = 0;
+
+			CompressBlock(inputBuffer, 0, (uint)blockSize, compressedBuffer, ref compressedCount, fast);
+
+			WriteUInt32(header, 0, (uint)compressedCount);
+			WriteUInt32(header, 4, (uint)blockSize);
+
+			output.Write(header, 0, 8);
+
+			output.Write(compressedBuffer, 0, compressedCount);
+
+			remaining -= (uint)blockSize;
+		}
+	}
+
+
+	/// <summary>
+	/// Converts a <see cref="List{T}"/> of bytes to a compressed <see cref="byte"/> array.
+	/// <para>Note: This will ONLY write <c>Little Endian</c> files.</para>
+	/// </summary>
+	/// <param name="input">The list of bytes to compress.</param>
+	/// <param name="fast">If <c>true</c>, a slightly faster algorithm will be used.<para>Defaults to <c>false</c>.</para></param>
+	/// <returns>A <see cref="byte"/> array containing the compressed bytes of <paramref name="input"/>.</returns>
+	/// <exception cref="InvalidDataException">Thrown if <paramref name="input"/> is not a Little Endian Pure3D file.</exception>
+	public static byte[] CompressFile(IList<byte> input, bool fast = false)
     {
         if (input is byte[] bytes)
             return CompressFile(bytes, fast);
@@ -271,15 +361,37 @@ public static class LZR_Compression
         return output;
     }
 
-    /// <summary>
-    /// Converts a <see cref="P3DFile"/> to a compressed <see cref="byte"/> array.
-    /// <para>Note: This will ONLY write <c>Little Endian</c> files.</para>
-    /// </summary>
-    /// <param name="file">The file to compress.</param>
-    /// <param name="includeHistory">If <c>true</c>, a history chunk will be added to the start to indicate how and when it was compressed.<para>Defaults to <c>true</c>.</para></param>
-    /// <param name="fast">If <c>true</c>, a slightly faster algorithm will be used.<para>Defaults to <c>false</c>.</para></param>
-    /// <returns>A <see cref="byte"/> array containing the compressed bytes of <paramref name="file"/>.</returns>
-    public static byte[] CompressFile(P3DFile file, bool includeHistory = true, bool fast = false, bool validate = true)
+	public static void CompressFile(P3DFile file, Stream output, bool includeHistory = true, bool fast = false, bool validate = true)
+	{
+		if (file == null)
+			throw new ArgumentNullException(nameof(file));
+
+		if (output == null)
+			throw new ArgumentNullException(nameof(output));
+
+		if (!output.CanWrite)
+			throw new ArgumentException("Cannot write to stream.", nameof(output));
+
+		if (includeHistory)
+			file.Chunks.Insert(0, new HistoryChunk(["Compressed with NetP3DLib", $"Run at {DateTime.Now:R}"]));
+
+		using var input = new MemoryStream(checked((int)file.Size));
+		file.Write(input, validate);
+
+		input.Position = 0;
+
+		CompressFile(input, output, checked((uint)input.Length), fast);
+	}
+
+	/// <summary>
+	/// Converts a <see cref="P3DFile"/> to a compressed <see cref="byte"/> array.
+	/// <para>Note: This will ONLY write <c>Little Endian</c> files.</para>
+	/// </summary>
+	/// <param name="file">The file to compress.</param>
+	/// <param name="includeHistory">If <c>true</c>, a history chunk will be added to the start to indicate how and when it was compressed.<para>Defaults to <c>true</c>.</para></param>
+	/// <param name="fast">If <c>true</c>, a slightly faster algorithm will be used.<para>Defaults to <c>false</c>.</para></param>
+	/// <returns>A <see cref="byte"/> array containing the compressed bytes of <paramref name="file"/>.</returns>
+	public static byte[] CompressFile(P3DFile file, bool includeHistory = true, bool fast = false, bool validate = true)
     {
         if (includeHistory)
             file.Chunks.Insert(0, new HistoryChunk(["Compressed with NetP3DLib", $"Run at {DateTime.Now:R}"]));
