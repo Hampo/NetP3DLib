@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class CollisionMetaDataShortChannelChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Collision_Meta_Data_Short_Channel;

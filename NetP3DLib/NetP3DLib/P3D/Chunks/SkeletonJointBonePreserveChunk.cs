@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class SkeletonJointBonePreserveChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Skeleton_Joint_Bone_Preserve;

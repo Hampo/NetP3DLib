@@ -10,7 +10,7 @@ using System.Text;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class CollisionEffectChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Collision_Effect;

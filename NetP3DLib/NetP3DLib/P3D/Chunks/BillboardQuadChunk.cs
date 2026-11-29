@@ -10,7 +10,7 @@ using System.Drawing;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class BillboardQuadChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Billboard_Quad;

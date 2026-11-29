@@ -10,7 +10,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class TextureFontChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Texture_Font;

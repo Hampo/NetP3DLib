@@ -11,7 +11,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class OldOffsetListChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Offset_List;

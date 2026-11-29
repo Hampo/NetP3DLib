@@ -10,7 +10,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class ParticleSystemChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Particle_System;
@@ -31,7 +31,8 @@ public class ParticleSystemChunk : NamedChunk
     }
 
     private readonly P3DString _factoryName;
-    public string FactoryName
+	[ChunkReference(typeof(ParticleSystemFactoryChunk))]
+	public string FactoryName
     {
         get => _factoryName?.Value ?? string.Empty;
         set => _factoryName.Value = value;

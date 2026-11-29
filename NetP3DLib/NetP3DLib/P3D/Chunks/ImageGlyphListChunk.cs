@@ -10,7 +10,7 @@ using System.IO;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class ImageGlyphListChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Image_Glyph_List;

@@ -9,7 +9,7 @@ using System.Drawing;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class LightChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Light;

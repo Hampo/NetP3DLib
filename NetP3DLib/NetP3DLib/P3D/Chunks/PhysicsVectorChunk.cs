@@ -7,7 +7,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class PhysicsVectorChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Physics_Vector;

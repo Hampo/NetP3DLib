@@ -11,7 +11,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class CompressedQuaternionChannel2Chunk : ParamChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Compressed_Quaternion_Channel_2;

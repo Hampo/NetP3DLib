@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class OldExpressionOffsetsChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Expression_Offsets;

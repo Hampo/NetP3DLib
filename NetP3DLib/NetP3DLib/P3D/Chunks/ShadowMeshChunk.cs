@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class ShadowMeshChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Shadow_Mesh;

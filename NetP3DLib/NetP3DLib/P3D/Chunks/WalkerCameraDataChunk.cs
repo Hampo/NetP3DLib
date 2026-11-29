@@ -8,7 +8,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class WalkerCameraDataChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Walker_Camera_Data;

@@ -8,7 +8,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class InstStatPhysChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Inst_Stat_Phys;

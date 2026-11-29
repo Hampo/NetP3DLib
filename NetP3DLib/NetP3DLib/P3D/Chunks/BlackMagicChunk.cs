@@ -4,7 +4,7 @@ using NetP3DLib.P3D.Enums;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class BlackMagicChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Black_Magic;

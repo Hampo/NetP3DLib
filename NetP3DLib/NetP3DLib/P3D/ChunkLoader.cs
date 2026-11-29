@@ -72,7 +72,7 @@ public static partial class ChunkLoader
                 continue;
             }
 
-            ChunkAttributes chunkAttriutes = chunkType.GetCustomAttribute<ChunkAttributes>(false);
+            ChunkAttribute chunkAttriutes = chunkType.GetCustomAttribute<ChunkAttribute>(false);
             if (chunkAttriutes == null)
             {
                 if (throwOnInvalid)

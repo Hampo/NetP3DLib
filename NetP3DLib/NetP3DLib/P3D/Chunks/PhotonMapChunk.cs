@@ -12,7 +12,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class PhotonMapChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Photon_Map;

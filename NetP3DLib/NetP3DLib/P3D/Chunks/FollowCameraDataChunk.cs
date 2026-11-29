@@ -8,7 +8,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class FollowCameraDataChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Follow_Camera_Data;

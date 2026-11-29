@@ -7,7 +7,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class AnimObjWrapperChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Anim_Obj_Wrapper;

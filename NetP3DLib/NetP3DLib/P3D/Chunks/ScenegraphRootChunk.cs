@@ -5,7 +5,7 @@ using System;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class ScenegraphRootChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Scenegraph_Root;

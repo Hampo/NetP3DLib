@@ -10,7 +10,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class OldFrameControllerChunk : NamedChunk
 {
     private readonly static Dictionary<AnimationType, Type> AnimationTypeToChunkTypeMap = [];

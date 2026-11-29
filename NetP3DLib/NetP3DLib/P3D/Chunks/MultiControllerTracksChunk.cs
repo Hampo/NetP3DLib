@@ -11,7 +11,7 @@ using System.IO;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class MultiControllerTracksChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Multi_Controller_Tracks;

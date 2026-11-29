@@ -9,7 +9,7 @@ using System.Drawing;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class OldColourOffsetListChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Colour_Offset_List;

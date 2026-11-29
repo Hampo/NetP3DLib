@@ -8,7 +8,7 @@ using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class RoadDataSegmentChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Road_Data_Segment;

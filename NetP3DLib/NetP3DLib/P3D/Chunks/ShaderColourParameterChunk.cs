@@ -7,7 +7,7 @@ using System.Drawing;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class ShaderColourParameterChunk : ParamChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Shader_Colour_Parameter;

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.UnknownChunks;
 
-[ChunkAttributes(0x7000008)]
+[Chunk(0x7000008)]
 public class Unknown7000008Chunk : Chunk
 {
     public uint NumUnknown

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class LightDecayRangeRotationYChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Light_Decay_Range_Rotation_Y;

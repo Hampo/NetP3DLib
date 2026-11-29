@@ -4,7 +4,7 @@ using NetP3DLib.P3D.Enums;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class FenceChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Fence;

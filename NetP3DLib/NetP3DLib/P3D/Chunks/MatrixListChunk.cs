@@ -11,7 +11,7 @@ using System.IO;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class MatrixListChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Matrix_List;

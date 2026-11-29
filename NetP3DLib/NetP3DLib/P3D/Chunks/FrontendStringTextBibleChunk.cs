@@ -9,7 +9,7 @@ using System.Text;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class FrontendStringTextBibleChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Frontend_String_Text_Bible;

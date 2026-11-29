@@ -7,7 +7,7 @@ using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
 
-[ChunkAttributes(ChunkID)]
+[Chunk(ChunkID)]
 public class OldGeneratorAnimationChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Generator_Animation;

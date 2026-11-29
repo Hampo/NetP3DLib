@@ -7,7 +7,7 @@ namespace NetP3DLib.Generators;
 [Generator]
 public class ChunkGenerator : IIncrementalGenerator
 {
-    private const string ChunkAttributesFullName = "NetP3DLib.P3D.Attributes.ChunkAttributes";
+    private const string ChunkAttributesFullName = "NetP3DLib.P3D.Attributes.ChunkAttribute";
     private const string EndianAwareBinaryReaderFullName = "NetP3DLib.IO.EndianAwareBinaryReader";
 
     private static readonly DiagnosticDescriptor MissingConstructor = new("P3D001", "Chunk missing required constructor", "Chunk '{0}' must define a constructor (EndianAwareBinaryReader) or (EndianAwareBinaryReader, uint)", "NetP3DLib.Generators", DiagnosticSeverity.Error, true);
