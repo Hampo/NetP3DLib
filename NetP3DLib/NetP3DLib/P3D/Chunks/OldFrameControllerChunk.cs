@@ -33,7 +33,6 @@ public class OldFrameControllerChunk : NamedChunk
         Add<ShaderChunk>(AnimationType.Shader);
     }
 
-
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Frame_Controller;
 
     private uint _version;
@@ -80,13 +79,17 @@ public class OldFrameControllerChunk : NamedChunk
     }
     
     private readonly P3DString _hierarchyName;
-    public string HierarchyName
+    // TODO: Maybe add some kinda condition to check Type
+	[ChunkReference(typeof(AnimatedObjectChunk), typeof(CameraChunk), typeof(ExpressionMixerChunk), typeof(LightChunk), typeof(CompositeDrawableChunk), typeof(ScenegraphChunk), typeof(ShaderChunk), typeof(OldBillboardQuadGroupChunk), typeof(ParticleSystemChunk), typeof(MeshChunk))]
+	public string HierarchyName
     {
         get => _hierarchyName?.Value ?? string.Empty;
         set => _hierarchyName.Value = value;
     }
+
     private readonly P3DString _animationName;
-    public string AnimationName
+	[ChunkReference(typeof(AnimationChunk))]
+	public string AnimationName
     {
         get => _animationName?.Value ?? string.Empty;
         set => _animationName.Value = value;

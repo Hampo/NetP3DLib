@@ -11,6 +11,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 using System.Runtime.CompilerServices;
+using System.Xml.Linq;
+
 
 
 #if DEBUG
@@ -347,9 +349,50 @@ public abstract class Chunk
             return [];
 
         return new CastedReadOnlyList<ParamChunk, T>(paramChunks);
-    }
+	}
 
-    public NamedChunk? FindNamedChunkInParentHierarchy(Type chunkType, string name)
+	public IReadOnlyList<T> GetChunksOfTypeInParentHierarchy<T>() where T : Chunk
+	{
+        var chunks = new List<T>();
+
+		var currentParentFile = ParentFile;
+        var currentParentChunk = ParentChunk;
+		var currentIndex = IndexInParent;
+
+        while (currentParentChunk != null)
+        {
+			foreach (var chunk in currentParentChunk.GetChunksOfType<T>())
+			{
+				if (chunk.IndexInParent > currentIndex)
+					break;
+
+				chunks.Add(chunk);
+			}
+
+			currentIndex = currentParentChunk.IndexInParent;
+			currentParentFile = currentParentChunk.ParentFile;
+
+			if (currentParentFile != null)
+				break;
+
+			currentParentChunk = currentParentChunk.ParentChunk;
+		}
+
+        if (currentParentFile != null)
+        {
+            foreach (var chunk in currentParentFile.GetChunksOfType<T>())
+            {
+                if (chunk.IndexInParent > currentIndex)
+                    break;
+
+                chunks.Add(chunk);
+            }
+		}
+
+		return chunks;
+	}
+
+	public NamedChunk? FindNamedChunkInParentHierarchy(Type chunkType, string name)
     {
         if (chunkType == null)
             throw new ArgumentNullException(nameof(chunkType));

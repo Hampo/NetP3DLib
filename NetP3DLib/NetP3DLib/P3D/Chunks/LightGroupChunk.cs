@@ -38,7 +38,8 @@ public class LightGroupChunk : NamedChunk
             }
         }
     }
-    public SizeAwareList<string> Lights { get; }
+	[ChunkReference(typeof(LightChunk))]
+	public SizeAwareList<string> Lights { get; }
 
     public override byte[] DataBytes
     {

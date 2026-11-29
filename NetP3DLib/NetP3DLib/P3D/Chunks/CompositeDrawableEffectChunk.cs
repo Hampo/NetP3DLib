@@ -13,7 +13,14 @@ public class CompositeDrawableEffectChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Composite_Drawable_Effect;
 
-    private uint _isTranslucent;
+	[ChunkReference(typeof(ParticleSystemChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	private uint _isTranslucent;
     public bool IsTranslucent
     {
         get => _isTranslucent != 0;

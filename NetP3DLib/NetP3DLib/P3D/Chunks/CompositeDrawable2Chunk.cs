@@ -29,7 +29,8 @@ public class CompositeDrawable2Chunk : NamedChunk
     }
     
     private readonly P3DString _skeletonName;
-    public string SkeletonName
+	[ChunkReference(typeof(Skeleton2Chunk))]
+	public string SkeletonName
     {
         get => _skeletonName?.Value ?? string.Empty;
         set => _skeletonName.Value = value;

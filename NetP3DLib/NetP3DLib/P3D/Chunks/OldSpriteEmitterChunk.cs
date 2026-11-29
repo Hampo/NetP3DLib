@@ -31,7 +31,8 @@ public class OldSpriteEmitterChunk : NamedChunk
     }
     
     private readonly P3DString _shaderName;
-    public string ShaderName
+	[ChunkReference(typeof(ShaderChunk))]
+	public string ShaderName
     {
         get => _shaderName?.Value ?? string.Empty;
         set => _shaderName.Value = value;

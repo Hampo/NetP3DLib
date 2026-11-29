@@ -31,7 +31,8 @@ public class OldBillboardQuadGroupChunk : NamedChunk
     }
     
     private readonly P3DString _shader;
-    public string Shader
+	[ChunkReference(typeof(ShaderChunk))]
+	public string Shader
     {
         get => _shader?.Value ?? string.Empty;
         set => _shader.Value = value;

@@ -31,7 +31,8 @@ public class AnimatedObjectFactoryChunk : NamedChunk
     }
     
     private readonly P3DString _baseAnimation;
-    public string BaseAnimation
+	[ChunkReference(typeof(AnimationChunk))]
+	public string BaseAnimation
     {
         get => _baseAnimation?.Value ?? string.Empty;
         set => _baseAnimation.Value = value;

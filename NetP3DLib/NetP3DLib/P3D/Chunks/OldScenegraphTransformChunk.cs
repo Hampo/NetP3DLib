@@ -13,7 +13,14 @@ public class OldScenegraphTransformChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Scenegraph_Transform;
 
-    public uint NumChildren => (uint)Children.Count;
+	[ChunkReference(typeof(ScenegraphChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	public uint NumChildren => (uint)Children.Count;
     private Matrix4x4 _transform;
     public Matrix4x4 Transform
     {

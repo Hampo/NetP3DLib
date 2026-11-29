@@ -139,7 +139,8 @@ public class MultiControllerTracksChunk : Chunk
         public event Action? PropertyChanged;
 
         private string _name = string.Empty;
-        public string Name
+		[ChunkReference(typeof(OldFrameControllerChunk))]
+		public string Name
         {
             get => _name;
             set

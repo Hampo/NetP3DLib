@@ -10,7 +10,7 @@ namespace NetP3DLib.P3D;
 public abstract class NamedChunk : Chunk
 {
     internal readonly P3DString _name;
-    public string Name
+    public virtual string Name
     {
         get => _name?.Value ?? string.Empty;
         set => _name.Value = value;

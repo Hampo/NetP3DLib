@@ -14,7 +14,8 @@ public class CompositeDrawableChunk : NamedChunk
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Composite_Drawable;
 
     private readonly P3DString _skeletonName;
-    public string SkeletonName
+	[ChunkReference(typeof(SkeletonChunk))]
+	public string SkeletonName
     {
         get => _skeletonName?.Value ?? string.Empty;
         set => _skeletonName.Value = value;

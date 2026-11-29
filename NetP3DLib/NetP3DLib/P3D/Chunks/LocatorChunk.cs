@@ -1243,7 +1243,8 @@ public class LocatorChunk : NamedChunk
         }
 
         private string _objectName = string.Empty;
-        public string ObjectName
+		[ChunkReference(typeof(OldScenegraphTransformChunk), typeof(SkeletonChunk))]
+		public string ObjectName
         {
             get => _objectName;
             set
@@ -1259,7 +1260,8 @@ public class LocatorChunk : NamedChunk
             }
         }
         private string _jointName = string.Empty;
-        public string JointName
+		[ChunkReference(typeof(OldScenegraphTransformChunk), typeof(SkeletonJointChunk))]
+		public string JointName
         {
             get => _jointName;
             set

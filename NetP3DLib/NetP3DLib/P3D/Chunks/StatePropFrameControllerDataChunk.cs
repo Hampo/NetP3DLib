@@ -12,7 +12,14 @@ public class StatePropFrameControllerDataChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.State_Prop_Frame_Controller_Data;
 
-    private uint _cyclic;
+	[ChunkReference(typeof(AnimationChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	private uint _cyclic;
     public bool Cyclic
     {
         get => _cyclic != 0;

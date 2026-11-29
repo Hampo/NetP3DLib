@@ -31,7 +31,8 @@ public class StatePropDataV1Chunk : NamedChunk
     }
     
     private readonly P3DString _objectFactoryName;
-    public string ObjectFactoryName
+	[ChunkReference(typeof(AnimatedObjectFactoryChunk))]
+	public string ObjectFactoryName
     {
         get => _objectFactoryName?.Value ?? string.Empty;
         set => _objectFactoryName.Value = value;

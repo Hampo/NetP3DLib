@@ -14,6 +14,7 @@ public class ShaderTextureParameterChunk : ParamChunk
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Shader_Texture_Parameter;
 
     private readonly P3DString _value;
+    [ChunkReference(typeof(TextureChunk))]
     public string Value
     {
         get => _value?.Value ?? string.Empty;

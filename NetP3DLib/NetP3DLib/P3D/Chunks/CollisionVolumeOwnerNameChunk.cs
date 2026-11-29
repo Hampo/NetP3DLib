@@ -11,7 +11,14 @@ public class CollisionVolumeOwnerNameChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Collision_Volume_Owner_Name;
 
-    public override byte[] DataBytes
+	[ChunkReference(typeof(AnimatedObjectChunk), typeof(CompositeDrawableChunk), typeof(OldBillboardQuadGroupChunk), typeof(MeshChunk), typeof(ScenegraphChunk), typeof(SkinChunk), typeof(StaticEntityChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	public override byte[] DataBytes
     {
         get
         {

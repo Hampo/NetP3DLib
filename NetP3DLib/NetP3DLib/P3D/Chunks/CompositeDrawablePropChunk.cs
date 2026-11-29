@@ -13,7 +13,14 @@ public class CompositeDrawablePropChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Composite_Drawable_Prop;
 
-    private uint _isTranslucent;
+	[ChunkReference(typeof(AnimatedObjectChunk), typeof(CompositeDrawableChunk), typeof(OldBillboardQuadGroupChunk), typeof(MeshChunk), typeof(ScenegraphChunk), typeof(SkinChunk), typeof(StaticEntityChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	private uint _isTranslucent;
     public bool IsTranslucent
     {
         get => _isTranslucent != 0;

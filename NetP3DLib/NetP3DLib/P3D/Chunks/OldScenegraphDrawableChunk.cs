@@ -15,7 +15,8 @@ public class OldScenegraphDrawableChunk : NamedChunk
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Scenegraph_Drawable;
 
     private readonly P3DString _drawableName;
-    public string DrawableName
+	[ChunkReference(typeof(CompositeDrawableChunk))]
+	public string DrawableName
     {
         get => _drawableName?.Value ?? string.Empty;
         set => _drawableName.Value = value;

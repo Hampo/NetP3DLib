@@ -13,7 +13,14 @@ public class CompositeDrawableSkinChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Composite_Drawable_Skin;
 
-    private uint _isTranslucent;
+	[ChunkReference(typeof(SkinChunk))]
+	public override string Name
+	{
+		get => base.Name;
+		set => base.Name = value;
+	}
+
+	private uint _isTranslucent;
     public bool IsTranslucent
     {
         get => _isTranslucent != 0;
