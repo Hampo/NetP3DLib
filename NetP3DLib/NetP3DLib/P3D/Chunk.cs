@@ -335,7 +335,21 @@ public abstract class Chunk
         return new CastedReadOnlyList<Chunk, T>(chunks);
     }
 
-    public IReadOnlyList<T> GetChunksOfType<T>(string name) where T : NamedChunk
+	public IReadOnlyList<Chunk> GetChunksOfType(Type chunkType)
+	{
+		if (chunkType == null)
+			throw new ArgumentNullException(nameof(chunkType));
+
+		if (!typeof(Chunk).IsAssignableFrom(chunkType))
+			throw new ArgumentException($"{chunkType.Name} must inherit from {nameof(Chunk)}.", nameof(chunkType));
+
+		if (!_chunksByType.TryGetValue(chunkType, out var chunks))
+			return [];
+
+		return chunks;
+	}
+
+	public IReadOnlyList<T> GetChunksOfType<T>(string name) where T : NamedChunk
     {
         if (!_namedChunks.TryGetValue((typeof(T), name), out var namedChunks))
             return [];
@@ -381,6 +395,53 @@ public abstract class Chunk
         if (currentParentFile != null)
         {
             foreach (var chunk in currentParentFile.GetChunksOfType<T>())
+            {
+                if (chunk.IndexInParent > currentIndex)
+                    break;
+
+                chunks.Add(chunk);
+            }
+		}
+
+		return chunks;
+	}
+
+	public IReadOnlyList<Chunk> GetChunksOfTypeInParentHierarchy(Type chunkType)
+	{
+        if (chunkType == null)
+            throw new ArgumentNullException(nameof(chunkType));
+
+        if (!typeof(Chunk).IsAssignableFrom(chunkType))
+            throw new ArgumentException($"{chunkType.Name} must inherit from {nameof(Chunk)}.", nameof(chunkType));
+
+        var chunks = new List<Chunk>();
+
+		var currentParentFile = ParentFile;
+        var currentParentChunk = ParentChunk;
+		var currentIndex = IndexInParent;
+
+        while (currentParentChunk != null)
+        {
+			foreach (var chunk in currentParentChunk.GetChunksOfType(chunkType))
+			{
+				if (chunk.IndexInParent > currentIndex)
+					break;
+
+				chunks.Add(chunk);
+			}
+
+			currentIndex = currentParentChunk.IndexInParent;
+			currentParentFile = currentParentChunk.ParentFile;
+
+			if (currentParentFile != null)
+				break;
+
+			currentParentChunk = currentParentChunk.ParentChunk;
+		}
+
+        if (currentParentFile != null)
+        {
+            foreach (var chunk in currentParentFile.GetChunksOfType(chunkType))
             {
                 if (chunk.IndexInParent > currentIndex)
                     break;
