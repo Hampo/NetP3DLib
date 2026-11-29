@@ -407,8 +407,8 @@ public class P3DFile
     }
 
     private readonly Dictionary<Type, List<Chunk>> _chunksByType = [];
-    private readonly Dictionary<(Type, string name), List<NamedChunk>> _namedChunks = [with(ChunkKeyComparer.Instance)];
-    private readonly Dictionary<(Type, string name), List<ParamChunk>> _paramChunks = [with(ChunkKeyComparer.Instance)];
+    private readonly Dictionary<(Type, string name), List<NamedChunk>> _namedChunks = new(ChunkKeyComparer.Instance);
+    private readonly Dictionary<(Type, string name), List<ParamChunk>> _paramChunks = new(ChunkKeyComparer.Instance);
 
     public Chunk? GetFirstChunkOfType(Type chunkType)
     {
