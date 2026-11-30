@@ -881,4 +881,6 @@ public class UnknownChunk : Chunk
     protected override void WriteData(EndianAwareBinaryWriter bw) => bw.Write(DataBytes);
 
     protected override Chunk CloneSelf() => new UnknownChunk(ID, DataBytes);
+
+    public override string ToString() => $"{ChunkType} 0x{ID:X}";
 }
