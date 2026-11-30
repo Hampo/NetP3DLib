@@ -2,6 +2,7 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
+using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using System;
 using System.Collections.Generic;
@@ -67,7 +68,7 @@ public class MemoryImageVertexListChunk : Chunk
 	}
 	public SizeAwareList<byte> Vertex { get; }
 
-	public uint NumVertices
+	private uint Stride
 	{
 		get
 		{
@@ -92,7 +93,7 @@ public class MemoryImageVertexListChunk : Chunk
 				sizePerVertex += 4;
 
 			var uvCount = (uint)vertexType & 0xF;
-				sizePerVertex += uvCount * 8;
+			sizePerVertex += uvCount * 8;
 
 			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Binormal))
 				sizePerVertex += 12;
@@ -100,7 +101,16 @@ public class MemoryImageVertexListChunk : Chunk
 			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Tangent))
 				sizePerVertex += 12;
 
-			return VertexSize / sizePerVertex;
+			return sizePerVertex;
+		}
+	}
+	public uint NumVertices
+	{
+		get
+		{
+			var stride = Stride;
+
+			return stride == 0 ? 0 : VertexSize / stride;
 		}
 	}
 
@@ -132,6 +142,16 @@ public class MemoryImageVertexListChunk : Chunk
 	}
 
 	private void Vertex_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => OnPropertyChanged(nameof(Vertex));
+
+	public override IEnumerable<InvalidP3DException> ValidateChunk()
+	{
+		foreach (var error in base.ValidateChunk())
+			yield return error;
+
+		var stride = Stride;
+		if (stride != 0 && VertexSize % stride != 0)
+			yield return new InvalidP3DException(this, $"The parent {nameof(OldPrimitiveGroupChunk)} has an invalid {nameof(OldPrimitiveGroupChunk.VertexType)}, as the {nameof(VertexSize)} does not fit.");
+	}
 
 	protected override void WriteData(EndianAwareBinaryWriter bw)
 	{
