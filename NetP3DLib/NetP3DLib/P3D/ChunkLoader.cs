@@ -3,9 +3,9 @@ using NetP3DLib.P3D.Attributes;
 
 #if DEBUG
 using NetP3DLib.P3D.Enums;
+#endif
 using NetP3DLib.P3D.Helpers;
 
-#endif
 using System;
 using System.Collections.Generic;
 #if DEBUG
