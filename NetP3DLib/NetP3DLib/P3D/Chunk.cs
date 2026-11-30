@@ -408,20 +408,20 @@ public abstract class Chunk
 
 	public IReadOnlyList<Chunk> GetChunksOfTypeInParentHierarchy(Type chunkType)
 	{
-        if (chunkType == null)
-            throw new ArgumentNullException(nameof(chunkType));
+		if (chunkType == null)
+			throw new ArgumentNullException(nameof(chunkType));
 
-        if (!typeof(Chunk).IsAssignableFrom(chunkType))
-            throw new ArgumentException($"{chunkType.Name} must inherit from {nameof(Chunk)}.", nameof(chunkType));
+		if (!typeof(Chunk).IsAssignableFrom(chunkType))
+			throw new ArgumentException($"{chunkType.Name} must inherit from {nameof(Chunk)}.", nameof(chunkType));
 
-        var chunks = new List<Chunk>();
+		var chunks = new List<Chunk>();
 
 		var currentParentFile = ParentFile;
-        var currentParentChunk = ParentChunk;
+		var currentParentChunk = ParentChunk;
 		var currentIndex = IndexInParent;
 
-        while (currentParentChunk != null)
-        {
+		while (currentParentChunk != null)
+		{
 			foreach (var chunk in currentParentChunk.GetChunksOfType(chunkType))
 			{
 				if (chunk.IndexInParent > currentIndex)
@@ -439,15 +439,46 @@ public abstract class Chunk
 			currentParentChunk = currentParentChunk.ParentChunk;
 		}
 
-        if (currentParentFile != null)
-        {
-            foreach (var chunk in currentParentFile.GetChunksOfType(chunkType))
-            {
-                if (chunk.IndexInParent > currentIndex)
-                    break;
+		if (currentParentFile != null)
+		{
+			foreach (var chunk in currentParentFile.GetChunksOfType(chunkType))
+			{
+				if (chunk.IndexInParent > currentIndex)
+					break;
 
-                chunks.Add(chunk);
-            }
+				chunks.Add(chunk);
+			}
+		}
+
+		return chunks;
+	}
+
+	public IReadOnlyList<Chunk> GetChunksInParentHierarchy()
+	{
+		var chunks = new List<Chunk>();
+
+		var currentParentFile = ParentFile;
+		var currentParentChunk = ParentChunk;
+		var currentIndex = IndexInParent;
+
+		while (currentParentChunk != null)
+		{
+            for (var i = 0; i < currentIndex; i++)
+                chunks.Add(currentParentChunk.Children[i]);
+
+			currentIndex = currentParentChunk.IndexInParent;
+			currentParentFile = currentParentChunk.ParentFile;
+
+			if (currentParentFile != null)
+				break;
+
+			currentParentChunk = currentParentChunk.ParentChunk;
+		}
+
+		if (currentParentFile != null)
+		{
+			for (var i = 0; i < currentIndex; i++)
+				chunks.Add(currentParentFile.Chunks[i]);
 		}
 
 		return chunks;
