@@ -67,6 +67,43 @@ public class MemoryImageVertexListChunk : Chunk
 	}
 	public SizeAwareList<byte> Vertex { get; }
 
+	public uint NumVertices
+	{
+		get
+		{
+			if (ParentChunk is not OldPrimitiveGroupChunk oldPrimitiveGroupChunk)
+				return 0;
+
+			var vertexType = oldPrimitiveGroupChunk.VertexType;
+
+			var sizePerVertex = 12u;
+
+			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Normals))
+				sizePerVertex += 4;
+
+			var colourCount = 0u;
+			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Colours))
+				colourCount = 1;
+			else if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Colours2))
+				colourCount = ((uint)vertexType >> 15) & 7;
+			sizePerVertex += colourCount * 4;
+
+			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Specular))
+				sizePerVertex += 4;
+
+			var uvCount = (uint)vertexType & 0xF;
+				sizePerVertex += uvCount * 8;
+
+			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Binormal))
+				sizePerVertex += 12;
+
+			if (vertexType.HasFlag(OldPrimitiveGroupChunk.VertexTypes.Tangent))
+				sizePerVertex += 12;
+
+			return VertexSize / sizePerVertex;
+		}
+	}
+
 	public override byte[] DataBytes
 	{
 		get
