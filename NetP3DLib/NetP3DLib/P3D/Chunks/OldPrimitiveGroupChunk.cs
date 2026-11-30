@@ -142,7 +142,7 @@ public class OldPrimitiveGroupChunk : Chunk
         set
         {
 
-            if (GetChildCount(ChunkIdentifier.Memory_Image_Vertex_List) != 0 || GetChildCount(ChunkIdentifier.Memory_Image_Index_List) != 0)
+            if (GetChildCount(ChunkIdentifier.Memory_Image_Vertex_List) == 0 && GetChildCount(ChunkIdentifier.Memory_Image_Index_List) == 0)
                 throw new NotSupportedException($"You cannot modify the {nameof(VertexType)} when there isn't a memory image child chunk.");
 
 			if (_vertexType == value)
