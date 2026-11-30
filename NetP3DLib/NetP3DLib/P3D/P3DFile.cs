@@ -141,25 +141,25 @@ public class P3DFile
         Chunks = new(this);
     }
 
-    public P3DFile(string filePath) : this()
+    public P3DFile(string filePath, ICollection<Chunk>? modifiedChunks = null) : this()
     {
         if (!File.Exists(filePath))
             throw new FileNotFoundException($"Could not find the specified file.", filePath);
 
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        LoadFromStream(fs, false);
+        LoadFromStream(fs, false, modifiedChunks);
     }
 
-    public P3DFile(Stream stream) : this()
+    public P3DFile(Stream stream, ICollection<Chunk>? modifiedChunks = null) : this()
     {
         if (!stream.CanRead)
             throw new InvalidDataException("Could not read from stream.");
 
-        LoadFromStream(stream, false);
+        LoadFromStream(stream, false, modifiedChunks);
     }
 
-    private void LoadFromStream(Stream stream, bool leaveOpen)
+    private void LoadFromStream(Stream stream, bool leaveOpen, ICollection<Chunk>? modifiedChunks = null)
     {
         if (stream.Length < HEADER_SIZE)
             throw new InvalidDataException($"Specified file too short. Must be at least {HEADER_SIZE} bytes.");
@@ -221,7 +221,7 @@ public class P3DFile
                 Chunks = new(this, (int)((fileSize - bytesRead) / 12));
                 while (bytesRead < fileSize)
                 {
-                    Chunk c = ChunkLoader.LoadChunk(br, out var childBytesRead);
+                    Chunk c = ChunkLoader.LoadChunk(br, out var childBytesRead, modifiedChunks);
                     if (childBytesRead == 0)
                         throw new InvalidDataException("Child chunk consumed 0 bytes.");
                     bytesRead += childBytesRead;

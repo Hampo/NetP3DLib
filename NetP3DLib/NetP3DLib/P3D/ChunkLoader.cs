@@ -125,13 +125,28 @@ public static partial class ChunkLoader
     /// </summary>
     /// <param name="br">The <see cref="BinaryReader"/> to read from. <see cref="EndianAwareBinaryReader"/> is preferred.</param>
     /// <returns>A known chunk class if one exists in <see cref="ChunkTypes"/>, or <see cref="UnknownChunk"/> otherwise.</returns>
-    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead)
+    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null)
     {
         uint chunkId = br.ReadUInt32();
         uint headerSize = br.ReadUInt32() - P3DFile.HEADER_SIZE;
         uint chunkSize = br.ReadUInt32();
 
         Chunk c;
+
+		byte[]? originalData = null;
+        if (modifiedChunks is not null)
+		{
+			if (headerSize > int.MaxValue)
+				throw new InvalidDataException($"Chunk header is too large: {headerSize} bytes.");
+
+            var dataStart = br.BaseStream.Position;
+			originalData = br.ReadBytes((int)headerSize);
+
+			if ((uint)originalData.Length != headerSize)
+				throw new EndOfStreamException("Unexpected end of stream while reading chunk data.");
+
+			br.BaseStream.Position -= headerSize;
+		}
 
         uint actualHeaderSize;
         if (ChunkTypes.TryGetValue(chunkId, out var entry))
@@ -180,7 +195,7 @@ public static partial class ChunkLoader
             c.Children = new(c, (int)((chunkSize - bytesRead) / 12));
             while (bytesRead < chunkSize)
             {
-                Chunk subChunk = LoadChunk(br, out var childBytesRead);
+                Chunk subChunk = LoadChunk(br, out var childBytesRead, modifiedChunks);
 
                 if (childBytesRead == 0)
                     throw new InvalidDataException("Child chunk consumed 0 bytes.");
@@ -189,6 +204,9 @@ public static partial class ChunkLoader
                 c.Children.Add(subChunk);
             }
         }
+
+        if (modifiedChunks is not null && !ByteArraysEqual(originalData!, c.DataBytes))
+            modifiedChunks.Add(c);
 
         return c;
     }
@@ -213,5 +231,17 @@ public static partial class ChunkLoader
                     types.Add(type);
         }
         return types;
+    }
+
+    private static bool ByteArraysEqual(byte[] arr1, byte[] arr2)
+    {
+        if (arr1.Length != arr2.Length)
+            return false;
+
+        for (var i = 0; i < arr1.Length; i++)
+            if (arr1[i] != arr2[i])
+                return false;
+
+        return true;
     }
 }
