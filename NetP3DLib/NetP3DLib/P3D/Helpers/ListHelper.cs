@@ -1,9 +1,4 @@
-﻿using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using System.Numerics;
+﻿using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Helpers;
 public static class ListHelper
@@ -52,4 +47,16 @@ public static class ListHelper
         if (list.Count == 0)
             dict.Remove(key);
     }
+
+	public static bool ByteArraysEqual(byte[] arr1, byte[] arr2)
+	{
+		if (arr1.Length != arr2.Length)
+			return false;
+
+		for (var i = 0; i < arr1.Length; i++)
+			if (arr1[i] != arr2[i])
+				return false;
+
+		return true;
+	}
 }

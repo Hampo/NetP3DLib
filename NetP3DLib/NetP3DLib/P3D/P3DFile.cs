@@ -215,20 +215,27 @@ public class P3DFile
             if (fileSize != br.BaseStream.Length)
                 throw new InvalidDataException($"P3D File full size incorrect. Expected {br.BaseStream.Length}, read {fileSize}.");
 
-            uint bytesRead = headerSize;
+			List<ChunkLoader.ChunkSnapshot>? snapshots = modifiedChunks is null ? null : new();
+
+			uint bytesRead = headerSize;
             if (bytesRead < fileSize)
             {
                 Chunks = new(this, (int)((fileSize - bytesRead) / 12));
                 while (bytesRead < fileSize)
                 {
-                    Chunk c = ChunkLoader.LoadChunk(br, out var childBytesRead, modifiedChunks);
+                    Chunk c = ChunkLoader.LoadChunk(br, out var childBytesRead, snapshots);
                     if (childBytesRead == 0)
                         throw new InvalidDataException("Child chunk consumed 0 bytes.");
                     bytesRead += childBytesRead;
                     Chunks.Add(c);
                 }
             }
-        }
+
+			if (snapshots is not null)
+				foreach (var snapshot in snapshots)
+					if (!ListHelper.ByteArraysEqual(snapshot.OriginalData, snapshot.Chunk.DataBytes))
+						modifiedChunks!.Add(snapshot.Chunk);
+		}
         finally
         {
             br?.Dispose();
