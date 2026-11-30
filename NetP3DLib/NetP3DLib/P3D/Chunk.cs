@@ -612,12 +612,29 @@ public abstract class Chunk
         return indices;
     }
 
-    /// <summary>
-    /// Writes the chunk's properties to <paramref name="bw"/>.
-    /// <para>This should be overwritten for known chunks.</para>
-    /// </summary>
-    /// <param name="bw">The <c>BinaryWriter</c> to write to.</param>
-    protected abstract void WriteData(EndianAwareBinaryWriter bw);
+	public bool IsBefore(Chunk other)
+	{
+		var thisHierarchy = GetChunkHierarchy();
+		var otherHierarchy = other.GetChunkHierarchy();
+
+		if (thisHierarchy == null || otherHierarchy == null)
+			return false;
+
+		for (var i = thisHierarchy.Count - 1; i >= 0 && i < otherHierarchy.Count; i--)
+		{
+			if (thisHierarchy[i] != otherHierarchy[i])
+				return thisHierarchy[i] < otherHierarchy[i];
+		}
+
+		return thisHierarchy.Count > otherHierarchy.Count;
+	}
+
+	/// <summary>
+	/// Writes the chunk's properties to <paramref name="bw"/>.
+	/// <para>This should be overwritten for known chunks.</para>
+	/// </summary>
+	/// <param name="bw">The <c>BinaryWriter</c> to write to.</param>
+	protected abstract void WriteData(EndianAwareBinaryWriter bw);
 
     private void ProcessAddedChild(Chunk child)
     {
