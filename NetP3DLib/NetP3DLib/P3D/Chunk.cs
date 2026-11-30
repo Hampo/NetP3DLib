@@ -766,6 +766,45 @@ public abstract class Chunk
     }
 
 	/// <summary>
+	/// Checks whether <paramref name="obj"/> has the same data as this chunk.
+	/// </summary>
+	public bool DataEquals(Chunk? chunk)
+    {
+		if (ReferenceEquals(this, chunk))
+			return true;
+
+		if (chunk is null)
+			return false;
+
+		if (ID != chunk.ID)
+			return false;
+
+        if (Size != chunk.Size)
+            return false;
+
+		var dataLength = DataLength;
+		if (dataLength != chunk.DataLength)
+			return false;
+
+		var childCount = Children.Count;
+		if (childCount != chunk.Children.Count)
+			return false;
+
+		var dataBytes = DataBytes;
+		var dataBytes2 = chunk.DataBytes;
+
+		for (var i = 0; i < dataLength; i++)
+			if (dataBytes[i] != dataBytes2[i])
+				return false;
+
+		for (var i = 0; i < childCount; i++)
+			if (!Children[i].DataEquals(chunk.Children[i]))
+				return false;
+
+		return true;
+	}
+
+	/// <summary>
 	/// Checks whether <paramref name="obj"/> is the same instance as this chunk.
 	/// </summary>
 	public override bool Equals(object? obj) => ReferenceEquals(this, obj);
