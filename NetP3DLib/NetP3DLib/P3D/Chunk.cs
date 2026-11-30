@@ -227,8 +227,78 @@ public abstract class Chunk
     private readonly Dictionary<Type, List<Chunk>> _chunksByType = [];
     private readonly Dictionary<(Type, string name), List<NamedChunk>> _namedChunks = new(ChunkKeyComparer.Instance);
     private readonly Dictionary<(Type, string name), List<ParamChunk>> _paramChunks = new(ChunkKeyComparer.Instance);
+	private readonly Dictionary<NamedChunk, (Type Type, string Name)> _namedChunkKeys = [];
+	private readonly Dictionary<ParamChunk, (Type Type, string Param)> _paramChunkKeys = [];
 
-    public Chunk? GetFirstChunkOfType(Type chunkType)
+	private void AddNamedChunk(NamedChunk chunk)
+	{
+		var key = (chunk.GetType(), chunk.Name);
+
+		ListHelper.InsertSorted(_namedChunks, key, chunk);
+		_namedChunkKeys[chunk] = key;
+	}
+
+	private void RemoveNamedChunk(NamedChunk chunk)
+	{
+		if (!_namedChunkKeys.TryGetValue(chunk, out var key))
+			return;
+
+		_namedChunkKeys.Remove(chunk);
+
+		if (!_namedChunks.TryGetValue(key, out var chunks))
+			return;
+
+		chunks.Remove(chunk);
+
+		for (var i = chunks.Count - 1; i >= 0; i--)
+		{
+			if (chunks[i].IndexInParent == -1)
+				_namedChunkKeys.Remove(chunks[i]);
+		}
+
+		ListHelper.CleanListInDictionary(_namedChunks, key);
+	}
+
+	private void AddParamChunk(ParamChunk chunk)
+	{
+		var key = (chunk.GetType(), chunk.Param);
+
+		ListHelper.InsertSorted(_paramChunks, key, chunk);
+		_paramChunkKeys[chunk] = key;
+	}
+
+	private void RemoveParamChunk(ParamChunk chunk)
+	{
+		if (!_paramChunkKeys.TryGetValue(chunk, out var key))
+			return;
+
+		_paramChunkKeys.Remove(chunk);
+
+		if (!_paramChunks.TryGetValue(key, out var chunks))
+			return;
+
+		chunks.Remove(chunk);
+
+		for (var i = chunks.Count - 1; i >= 0; i--)
+			if (chunks[i].IndexInParent == -1)
+				_paramChunkKeys.Remove(chunks[i]);
+
+		ListHelper.CleanListInDictionary(_paramChunks, key);
+	}
+
+	internal void ReindexNamedChild(NamedChunk child)
+	{
+		RemoveNamedChunk(child);
+		AddNamedChunk(child);
+	}
+
+	internal void ReindexParamChild(ParamChunk child)
+	{
+		RemoveParamChunk(child);
+		AddParamChunk(child);
+	}
+
+	public Chunk? GetFirstChunkOfType(Type chunkType)
     {
         if (chunkType == null)
             throw new ArgumentNullException(nameof(chunkType));
@@ -673,9 +743,9 @@ public abstract class Chunk
         ListHelper.InsertSorted(_chunksByType, childType, child);
 
         if (child is NamedChunk namedChunk)
-            ListHelper.InsertSorted(_namedChunks, (childType, namedChunk.Name), namedChunk);
+            AddNamedChunk(namedChunk);
         else if (child is ParamChunk paramChunk)
-            ListHelper.InsertSorted(_paramChunks, (childType, paramChunk.Param), paramChunk);
+            AddParamChunk(paramChunk);
     }
 
     private void ProcessRemovedChild(Chunk child)
@@ -692,13 +762,31 @@ public abstract class Chunk
         ListHelper.CleanListInDictionary(_chunksByType, childType);
 
         if (child is NamedChunk namedChunk)
-            ListHelper.CleanListInDictionary(_namedChunks, (childType, namedChunk.Name));
+            RemoveNamedChunk(namedChunk);
         else if (child is ParamChunk paramChunk)
-            ListHelper.CleanListInDictionary(_paramChunks, (childType, paramChunk.Param));
+            RemoveParamChunk(paramChunk);
     }
 
     public event Action<string>? PropertyChanged;
-    protected internal void OnPropertyChanged(string propertyName) => PropertyChanged?.Invoke(propertyName);
+    protected internal void OnPropertyChanged(string propertyName)
+    {
+        if (propertyName == nameof(NamedChunk.Name) && this is NamedChunk namedChunk)
+        {
+            if (ParentChunk is { } parent)
+                parent.ReindexNamedChild(namedChunk);
+            else
+                ParentFile?.ReindexNamedChunk(namedChunk);
+        }
+        else if (propertyName == nameof(ParamChunk.Param) && this is ParamChunk paramChunk)
+		{
+			if (ParentChunk is { } parent)
+				parent.ReindexParamChild(paramChunk);
+			else
+				ParentFile?.ReindexParamChunk(paramChunk);
+		}
+
+        PropertyChanged?.Invoke(propertyName);
+    }
 
     public event Action<Chunk>? ChildAdded;
     protected internal void OnChildAdded(Chunk child)
