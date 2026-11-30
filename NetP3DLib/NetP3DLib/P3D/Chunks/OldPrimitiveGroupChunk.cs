@@ -69,7 +69,6 @@ public class OldPrimitiveGroupChunk : Chunk
         { (uint)ChunkIdentifier.Position_List, VertexTypes.Position },
         { (uint)ChunkIdentifier.Binormal_List, VertexTypes.Binormal },
         { (uint)ChunkIdentifier.Tangent_List, VertexTypes.Tangent },
-        { (uint)ChunkIdentifier.Memory_Image_Vertex_List, VertexTypes.Position | VertexTypes.Normals | VertexTypes.UVs },
     };
 
     private uint _version;
@@ -108,11 +107,15 @@ public class OldPrimitiveGroupChunk : Chunk
             OnPropertyChanged(nameof(PrimitiveType));
         }
     }
-    
+
+    private VertexTypes _vertexType;
     public VertexTypes VertexType
     {
         get
         {
+            if (GetChildCount(ChunkIdentifier.Memory_Image_Vertex_List) != 0 || GetChildCount(ChunkIdentifier.Memory_Image_Index_List) != 0)
+                return _vertexType;
+
             VertexTypes vertexType = VertexTypes.None;
 
             var uvN = 0;
@@ -136,6 +139,18 @@ public class OldPrimitiveGroupChunk : Chunk
 
             return vertexType;
         }
+        set
+        {
+
+            if (GetChildCount(ChunkIdentifier.Memory_Image_Vertex_List) != 0 || GetChildCount(ChunkIdentifier.Memory_Image_Index_List) != 0)
+                throw new NotSupportedException($"You cannot modify the {nameof(VertexType)} when there isn't a memory image child chunk.");
+
+			if (_vertexType == value)
+				return;
+
+			_vertexType = value;
+			OnPropertyChanged(nameof(VertexType));
+		}
     }
     public uint NumVertices
     {
@@ -196,19 +211,19 @@ public class OldPrimitiveGroupChunk : Chunk
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(ShaderName) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0059:Unnecessary assignment of a value", Justification = "We want to read the value to progress the BinaryReader, but not set the value anywhere because it's calculated dynamically.")]
-    public OldPrimitiveGroupChunk(EndianAwareBinaryReader br) : this(br.ReadUInt32(), br.ReadP3DString(), (PrimitiveTypes)br.ReadUInt32())
+    public OldPrimitiveGroupChunk(EndianAwareBinaryReader br) : this(br.ReadUInt32(), br.ReadP3DString(), (PrimitiveTypes)br.ReadUInt32(), (VertexTypes)br.ReadUInt32())
     {
-        var vertexType = (VertexTypes)br.ReadUInt32();
         var numVertices = br.ReadUInt32();
         var numIndices = br.ReadUInt32();
         var numMatrices = br.ReadUInt32();
     }
 
-    public OldPrimitiveGroupChunk(uint version, string shaderName, PrimitiveTypes primitiveType) : base(ChunkID)
+    public OldPrimitiveGroupChunk(uint version, string shaderName, PrimitiveTypes primitiveType, VertexTypes vertexType) : base(ChunkID)
     {
         _version = version;
         _shaderName = new(this, shaderName, nameof(ShaderName));
         _primitiveType = primitiveType;
+        _vertexType = vertexType;
     }
 
     public override IEnumerable<InvalidP3DException> ValidateChunk()
@@ -249,7 +264,7 @@ public class OldPrimitiveGroupChunk : Chunk
         bw.Write(NumMatrices);
     }
 
-    protected override Chunk CloneSelf() => new OldPrimitiveGroupChunk(Version, ShaderName, PrimitiveType);
+    protected override Chunk CloneSelf() => new OldPrimitiveGroupChunk(Version, ShaderName, PrimitiveType, VertexType);
 
     public override string ToString()
     {
