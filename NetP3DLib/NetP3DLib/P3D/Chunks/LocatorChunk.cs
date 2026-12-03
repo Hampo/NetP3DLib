@@ -1260,7 +1260,8 @@ public class LocatorChunk : NamedChunk
             }
         }
         private string _jointName = string.Empty;
-		[ChunkReference(typeof(OldScenegraphTransformChunk), typeof(SkeletonJointChunk))]
+		[ChunkReference(typeof(OldScenegraphTransformChunk))]
+		[ChunkReference(typeof(SkeletonJointChunk), ScopeChunkType = typeof(SkeletonChunk), ScopeReferenceProperty = nameof(ObjectName))]
 		public string JointName
         {
             get => _jointName;

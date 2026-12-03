@@ -2,10 +2,14 @@
 
 namespace NetP3DLib.P3D.Attributes;
 
-[AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = true, Inherited = true)]
 public class ChunkReferenceAttribute : Attribute
 {
 	public Type[] ChunkTypes { get; }
+
+	public Type? ScopeChunkType { get; set; }
+
+	public string? ScopeReferenceProperty { get; set; }
 
 	public ChunkReferenceAttribute(params Type[] chunkTypes)
 	{
