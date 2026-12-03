@@ -86,7 +86,7 @@ public static class PropertyInfoExtensions
 				continue;
 
 			foreach (var chunkType in attribute.ChunkTypes)
-				if (scope.FindNamedChunkInParentHierarchy(chunkType, chunkName!) is { } namedChunk)
+				if (scope.GetFirstChunkOfType(chunkType, chunkName!) is { } namedChunk)
 					return namedChunk;
 		}
 
