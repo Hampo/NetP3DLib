@@ -18,10 +18,10 @@ public static class MemberInfoExtensions
 			throw new ArgumentNullException(nameof(memberInfo));
 
 		if (chunk == null)
-			throw new ArgumentNullException(nameof(chunk));
+			return null;
 
 		if (owner == null)
-			throw new ArgumentNullException(nameof(owner));
+			return null;
 
 		var attributes = ChunkReferenceAttributeCache.GetValue(memberInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
 
