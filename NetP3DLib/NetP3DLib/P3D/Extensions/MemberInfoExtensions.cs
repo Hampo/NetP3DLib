@@ -12,7 +12,7 @@ public static class MemberInfoExtensions
 	private static readonly ConditionalWeakTable<MemberInfo, ChunkReferenceAttribute[]> ChunkReferenceAttributeCache = new();
 	private static readonly ConditionalWeakTable<Type, ConcurrentDictionary<string, PropertyInfo>> ScopePropertyCache = new();
 
-	public static IReadOnlyList<NamedChunk>? GetReferencedChunks(this MemberInfo memberInfo, Chunk chunk, object owner)
+	public static IReadOnlyList<NamedChunk>? GetReferencedChunks(this MemberInfo memberInfo, Chunk? chunk, object? owner)
 	{
 		if (memberInfo == null)
 			throw new ArgumentNullException(nameof(memberInfo));
