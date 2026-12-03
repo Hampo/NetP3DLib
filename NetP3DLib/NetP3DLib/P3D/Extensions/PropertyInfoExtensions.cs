@@ -7,15 +7,15 @@ using System.Runtime.CompilerServices;
 
 namespace NetP3DLib.P3D.Extensions;
 
-public static class MemberInfoExtensions
+public static class PropertyInfoExtensions
 {
-	private static readonly ConditionalWeakTable<MemberInfo, ChunkReferenceAttribute[]> ChunkReferenceAttributeCache = new();
+	private static readonly ConditionalWeakTable<PropertyInfo, ChunkReferenceAttribute[]> ChunkReferenceAttributeCache = new();
 	private static readonly ConditionalWeakTable<Type, ConcurrentDictionary<string, PropertyInfo>> ScopePropertyCache = new();
 
-	public static IReadOnlyList<NamedChunk>? GetReferencedChunks(this MemberInfo memberInfo, Chunk? chunk, object? owner)
+	public static IReadOnlyList<NamedChunk>? GetPossibleReferencedChunks(this PropertyInfo propertyInfo, Chunk? chunk, object? owner)
 	{
-		if (memberInfo == null)
-			throw new ArgumentNullException(nameof(memberInfo));
+		if (propertyInfo == null)
+			throw new ArgumentNullException(nameof(propertyInfo));
 
 		if (chunk == null)
 			return null;
@@ -23,7 +23,7 @@ public static class MemberInfoExtensions
 		if (owner == null)
 			return null;
 
-		var attributes = ChunkReferenceAttributeCache.GetValue(memberInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
+		var attributes = ChunkReferenceAttributeCache.GetValue(propertyInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
 
 		List<NamedChunk>? chunks = null;
 		Type? ownerType = null;
@@ -58,6 +58,59 @@ public static class MemberInfoExtensions
 		}
 
 		return chunks;
+	}
+
+	public static NamedChunk? GetReferencedChunk(this PropertyInfo propertyInfo, Chunk? chunk, object? owner)
+	{
+		if (propertyInfo == null)
+			throw new ArgumentNullException(nameof(propertyInfo));
+
+		if (chunk == null)
+			return null;
+
+		if (owner == null)
+			return null;
+
+		var chunkName = propertyInfo.GetValue(owner) as string;
+		if (string.IsNullOrEmpty(chunkName))
+			return null;
+
+		var attributes = ChunkReferenceAttributeCache.GetValue(propertyInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
+
+		Type? ownerType = null;
+
+		foreach (var attribute in attributes)
+		{
+			if (attribute.ScopeChunkType == null)
+			{
+				foreach (var chunkType in attribute.ChunkTypes)
+					if (chunk.FindNamedChunkInParentHierarchy(chunkType, chunkName!) is { } namedChunk)
+						return namedChunk;
+
+				continue;
+			}
+
+			if (string.IsNullOrEmpty(attribute.ScopeReferenceProperty))
+				throw new InvalidOperationException("A scope reference property must be specified when a scope chunk type is specified.");
+
+			ownerType ??= owner.GetType();
+
+			var property = GetScopeProperty(ownerType, attribute.ScopeReferenceProperty!);
+
+			var scopeName = property.GetValue(owner) as string;
+			if (string.IsNullOrEmpty(scopeName))
+				continue;
+
+			var scope = chunk.FindNamedChunkInParentHierarchy(attribute.ScopeChunkType, scopeName!);
+			if (scope == null)
+				continue;
+
+			foreach (var chunkType in attribute.ChunkTypes)
+				if (scope.FindNamedChunkInParentHierarchy(chunkType, chunkName!) is { } namedChunk)
+					return namedChunk;
+		}
+
+		return null;
 	}
 
 	private static PropertyInfo GetScopeProperty(Type ownerType, string propertyName)
