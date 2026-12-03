@@ -23,7 +23,7 @@ public static class PropertyInfoExtensions
 		if (owner == null)
 			return null;
 
-		var attributes = ChunkReferenceAttributeCache.GetValue(propertyInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
+		var attributes = GetAttributes(propertyInfo);
 
 		List<NamedChunk>? chunks = null;
 		Type? ownerType = null;
@@ -38,18 +38,9 @@ public static class PropertyInfoExtensions
 				continue;
 			}
 
-			if (string.IsNullOrEmpty(attribute.ScopeReferenceProperty))
-				throw new InvalidOperationException("A scope reference property must be specified when a scope chunk type is specified.");
-
 			ownerType ??= owner.GetType();
 
-			var property = GetScopeProperty(ownerType, attribute.ScopeReferenceProperty!);
-
-			var scopeName = property.GetValue(owner) as string;
-			if (string.IsNullOrEmpty(scopeName))
-				continue;
-
-			var scope = chunk.FindNamedChunkInParentHierarchy(attribute.ScopeChunkType, scopeName!);
+			var scope = GetScopeChunk(chunk, owner, ownerType, attribute);
 			if (scope == null)
 				continue;
 
@@ -75,9 +66,9 @@ public static class PropertyInfoExtensions
 		if (string.IsNullOrEmpty(chunkName))
 			return null;
 
-		var attributes = ChunkReferenceAttributeCache.GetValue(propertyInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
+		var attributes = GetAttributes(propertyInfo);
 
-		Type? ownerType = null;
+		var ownerType = owner.GetType();
 
 		foreach (var attribute in attributes)
 		{
@@ -90,18 +81,7 @@ public static class PropertyInfoExtensions
 				continue;
 			}
 
-			if (string.IsNullOrEmpty(attribute.ScopeReferenceProperty))
-				throw new InvalidOperationException("A scope reference property must be specified when a scope chunk type is specified.");
-
-			ownerType ??= owner.GetType();
-
-			var property = GetScopeProperty(ownerType, attribute.ScopeReferenceProperty!);
-
-			var scopeName = property.GetValue(owner) as string;
-			if (string.IsNullOrEmpty(scopeName))
-				continue;
-
-			var scope = chunk.FindNamedChunkInParentHierarchy(attribute.ScopeChunkType, scopeName!);
+			var scope = GetScopeChunk(chunk, owner, ownerType, attribute);
 			if (scope == null)
 				continue;
 
@@ -111,6 +91,23 @@ public static class PropertyInfoExtensions
 		}
 
 		return null;
+	}
+
+	private static ChunkReferenceAttribute[] GetAttributes(PropertyInfo propertyInfo) => ChunkReferenceAttributeCache.GetValue(propertyInfo, static member => [.. member.GetCustomAttributes<ChunkReferenceAttribute>()]);
+
+	private static Chunk? GetScopeChunk(Chunk chunk, object owner, Type ownerType, ChunkReferenceAttribute attribute)
+	{
+		if (string.IsNullOrEmpty(attribute.ScopeReferenceProperty))
+			throw new InvalidOperationException("A scope reference property must be specified when a scope chunk type is specified.");
+
+		var property = GetScopeProperty(ownerType, attribute.ScopeReferenceProperty!);
+
+		var scopeName = property.GetValue(owner) as string;
+
+		if (string.IsNullOrEmpty(scopeName))
+			return null;
+
+		return chunk.FindNamedChunkInParentHierarchy(attribute.ScopeChunkType!, scopeName!);
 	}
 
 	private static PropertyInfo GetScopeProperty(Type ownerType, string propertyName)
@@ -141,7 +138,11 @@ public static class PropertyInfoExtensions
 			var requiredCapacity = destination.Count + count;
 
 			if (destination.Capacity < requiredCapacity)
-				destination.Capacity = requiredCapacity;
+			{
+				var newCapacity = destination.Capacity <= int.MaxValue / 2 ? destination.Capacity * 2 : int.MaxValue;
+
+				destination.Capacity = Math.Max(requiredCapacity, newCapacity);
+			}
 		}
 
 		for (var i = 0; i < source.Count; i++)
