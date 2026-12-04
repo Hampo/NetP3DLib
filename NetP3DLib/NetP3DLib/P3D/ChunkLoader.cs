@@ -25,9 +25,10 @@ public static partial class ChunkLoader
     public static HashSet<uint> UnknownChunks = [];
 #endif
 
-	internal readonly record struct ChunkSnapshot(Chunk Chunk, byte[] OriginalData)
+	internal readonly record struct ChunkSnapshot(Chunk Chunk, uint OriginalHeaderSize, byte[] OriginalData)
     {
         public readonly Chunk Chunk = Chunk;
+        public readonly uint OriginalHeaderSize = OriginalHeaderSize;
         public readonly byte[] OriginalData = OriginalData;
     }
 
@@ -133,11 +134,11 @@ public static partial class ChunkLoader
     /// </summary>
     /// <param name="br">The <see cref="BinaryReader"/> to read from. <see cref="EndianAwareBinaryReader"/> is preferred.</param>
     /// <returns>A known chunk class if one exists in <see cref="ChunkTypes"/>, or <see cref="UnknownChunk"/> otherwise.</returns>
-    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null) => LoadChunkCore(br, out bytesRead, modifiedChunks, null);
+    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null) => LoadChunkCore(br, out bytesRead, modifiedChunks, modifiedHeaderSizeChunks, null);
 
-    internal static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<ChunkSnapshot>? snapshots = null) => LoadChunkCore(br, out bytesRead, null, snapshots);
+    internal static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<ChunkSnapshot>? snapshots = null) => LoadChunkCore(br, out bytesRead, null, null, snapshots);
 
-    private static Chunk LoadChunkCore(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<ChunkSnapshot>? snapshots = null)
+    private static Chunk LoadChunkCore(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null, ICollection<ChunkSnapshot>? snapshots = null)
     {
         uint chunkId = br.ReadUInt32();
         uint headerSize = br.ReadUInt32() - P3DFile.HEADER_SIZE;
@@ -147,8 +148,9 @@ public static partial class ChunkLoader
 
 		byte[]? originalData = null;
         var hasModifiedChunks = modifiedChunks is not null;
+        var hasModifiedHeaderSizeChunks = modifiedHeaderSizeChunks is not null;
         var hasSnapshots = snapshots is not null;
-        if (hasModifiedChunks || hasSnapshots)
+        if (hasModifiedChunks || hasModifiedHeaderSizeChunks || hasSnapshots)
 		{
 			if (headerSize > int.MaxValue)
 				throw new InvalidDataException($"Chunk header is too large: {headerSize} bytes.");
@@ -209,7 +211,7 @@ public static partial class ChunkLoader
             c.Children = new(c, (int)((chunkSize - bytesRead) / 12));
             while (bytesRead < chunkSize)
             {
-                Chunk subChunk = LoadChunkCore(br, out var childBytesRead, modifiedChunks, snapshots);
+                Chunk subChunk = LoadChunkCore(br, out var childBytesRead, modifiedChunks, modifiedHeaderSizeChunks, snapshots);
 
                 if (childBytesRead == 0)
                     throw new InvalidDataException("Child chunk consumed 0 bytes.");
@@ -220,9 +222,17 @@ public static partial class ChunkLoader
         }
 
         if (snapshots is not null)
-            snapshots.Add(new(c, originalData!));
-        else if (modifiedChunks is not null && !ListHelper.ByteArraysEqual(originalData!, c.DataBytes))
-            modifiedChunks.Add(c);
+        {
+            snapshots.Add(new(c, headerSize, originalData!));
+        }
+        else
+        {
+			if (hasModifiedChunks && !ListHelper.ByteArraysEqual(originalData!, c.DataBytes))
+				modifiedChunks!.Add(c);
+
+			if (hasModifiedHeaderSizeChunks && headerSize != c.HeaderSize)
+				modifiedHeaderSizeChunks!.Add(c);
+		}
 
         return c;
     }

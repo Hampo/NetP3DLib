@@ -141,25 +141,25 @@ public class P3DFile
         Chunks = new(this);
     }
 
-    public P3DFile(string filePath, ICollection<Chunk>? modifiedChunks = null) : this()
+    public P3DFile(string filePath, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null) : this()
     {
         if (!File.Exists(filePath))
             throw new FileNotFoundException($"Could not find the specified file.", filePath);
 
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        LoadFromStream(fs, false, modifiedChunks);
+        LoadFromStream(fs, false, modifiedChunks, modifiedHeaderSizeChunks);
     }
 
-    public P3DFile(Stream stream, ICollection<Chunk>? modifiedChunks = null) : this()
+    public P3DFile(Stream stream, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null) : this()
     {
         if (!stream.CanRead)
             throw new InvalidDataException("Could not read from stream.");
 
-        LoadFromStream(stream, false, modifiedChunks);
+        LoadFromStream(stream, false, modifiedChunks, modifiedHeaderSizeChunks);
     }
 
-    private void LoadFromStream(Stream stream, bool leaveOpen, ICollection<Chunk>? modifiedChunks = null)
+    private void LoadFromStream(Stream stream, bool leaveOpen, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null)
     {
         if (stream.Length < HEADER_SIZE)
             throw new InvalidDataException($"Specified file too short. Must be at least {HEADER_SIZE} bytes.");
@@ -215,7 +215,7 @@ public class P3DFile
             if (fileSize != br.BaseStream.Length)
                 throw new InvalidDataException($"P3D File full size incorrect. Expected {br.BaseStream.Length}, read {fileSize}.");
 
-			List<ChunkLoader.ChunkSnapshot>? snapshots = modifiedChunks is null ? null : new();
+			List<ChunkLoader.ChunkSnapshot>? snapshots = modifiedChunks is null && modifiedHeaderSizeChunks is null ? null : new();
 
 			uint bytesRead = headerSize;
             if (bytesRead < fileSize)
@@ -232,9 +232,16 @@ public class P3DFile
             }
 
 			if (snapshots is not null)
+			{
 				foreach (var snapshot in snapshots)
-					if (!ListHelper.ByteArraysEqual(snapshot.OriginalData, snapshot.Chunk.DataBytes))
-						modifiedChunks!.Add(snapshot.Chunk);
+				{
+					if (modifiedChunks is not null && !ListHelper.ByteArraysEqual(snapshot.OriginalData, snapshot.Chunk.DataBytes))
+						modifiedChunks.Add(snapshot.Chunk);
+
+					if (modifiedHeaderSizeChunks is not null && snapshot.OriginalHeaderSize != snapshot.Chunk.HeaderSize)
+						modifiedHeaderSizeChunks.Add(snapshot.Chunk);
+				}
+			}
 		}
         finally
         {
