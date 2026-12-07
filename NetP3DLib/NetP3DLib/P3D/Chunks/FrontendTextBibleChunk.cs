@@ -14,7 +14,7 @@ public class FrontendTextBibleChunk : NamedChunk
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Frontend_Text_Bible;
 
     public uint NumLanguages => (uint)Languages.Length;
-    public string Languages // TODO: This is probably fucked with the dynamic size changes, but also it never changes so... Future me problem
+    public string Languages
     {
         get
         {
@@ -49,9 +49,65 @@ public class FrontendTextBibleChunk : NamedChunk
 
     public FrontendTextBibleChunk(string name) : base(ChunkID, name)
     {
-    }
+		ChildAdded += FrontendTextBibleChunk_ChildAdded;
+		ChildrenAdded += FrontendTextBibleChunk_ChildrenAdded;
 
-    protected override void WriteData(EndianAwareBinaryWriter bw)
+		ChildRemoved += FrontendTextBibleChunk_ChildRemoved;
+		ChildrenRemoved += FrontendTextBibleChunk_ChildrenRemoved;
+		ChildrenCleared += FrontendTextBibleChunk_ChildrenRemoved;
+	}
+
+	private void FrontendTextBibleChunk_ChildAdded(Chunk child)
+	{
+        if (child is not FrontendLanguageChunk)
+            return;
+
+        LanguagesChanged(1);
+	}
+
+	private void FrontendTextBibleChunk_ChildrenAdded(IReadOnlyList<Chunk> children)
+	{
+        var newLanguages = 0;
+        foreach (var chunk in children)
+            if (chunk is FrontendLanguageChunk)
+                newLanguages++;
+
+        LanguagesChanged(newLanguages);
+	}
+
+	private void FrontendTextBibleChunk_ChildRemoved(Chunk child, int oldIndex)
+	{
+		if (child is not FrontendLanguageChunk)
+			return;
+
+        LanguagesChanged(-1);
+	}
+
+	private void FrontendTextBibleChunk_ChildrenRemoved(IReadOnlyList<(Chunk chunk, int oldIndex)> children)
+	{
+		var removedLanguages = 0;
+		foreach (var (chunk, oldIndex) in children)
+			if (chunk is FrontendLanguageChunk)
+				removedLanguages++;
+
+        LanguagesChanged(-removedLanguages);
+	}
+
+    private void LanguagesChanged(int newLanguages)
+    {
+        if (newLanguages == 0)
+            return;
+
+        var oldSize = BinaryExtensions.GetP3DStringLength(newLanguages > 0 ? Languages.Substring(newLanguages) : (Languages + new string('A', -newLanguages)));
+		var newSize = BinaryExtensions.GetP3DStringLength(Languages);
+		var diff = (long)newSize - oldSize;
+
+		RecalculateSize(checked((uint)(HeaderSize - diff)));
+
+		OnPropertyChanged(nameof(Languages));
+	}
+
+	protected override void WriteData(EndianAwareBinaryWriter bw)
     {
         bw.WriteP3DString(Name);
         bw.Write(NumLanguages);
