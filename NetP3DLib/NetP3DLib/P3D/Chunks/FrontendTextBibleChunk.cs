@@ -103,8 +103,6 @@ public class FrontendTextBibleChunk : NamedChunk
 		var diff = (long)newSize - oldSize;
 
 		RecalculateSize(checked((uint)(HeaderSize - diff)));
-
-		OnPropertyChanged(nameof(Languages));
 	}
 
 	protected override void WriteData(EndianAwareBinaryWriter bw)
