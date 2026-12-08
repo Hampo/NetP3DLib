@@ -37,7 +37,8 @@ public class FrontendTextBibleResourceChunk : NamedChunk
         set => _filename.Value = value;
     }
     private readonly P3DString _inventoryName;
-    public string InventoryName
+	[ChunkReference(typeof(FrontendTextBibleChunk))]
+	public string InventoryName
     {
         get => _inventoryName?.Value ?? string.Empty;
         set => _inventoryName.Value = value;

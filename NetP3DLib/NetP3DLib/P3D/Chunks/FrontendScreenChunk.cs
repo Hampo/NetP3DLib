@@ -53,8 +53,9 @@ public class FrontendScreenChunk : NamedChunk
                 PageNames.AddRange(newPageNames);
             }
         }
-    }
-    public SizeAwareList<string> PageNames { get; }
+	}
+	[ChunkReference(typeof(FrontendPageChunk))]
+	public SizeAwareList<string> PageNames { get; }
 
     public override byte[] DataBytes
     {

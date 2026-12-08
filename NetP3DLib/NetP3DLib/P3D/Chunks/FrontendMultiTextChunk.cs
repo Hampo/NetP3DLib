@@ -167,7 +167,8 @@ public class FrontendMultiTextChunk : NamedChunk
     }
     
     private readonly P3DString _textStyleName;
-    public string TextStyleName
+	[ChunkReference(typeof(FrontendTextStyleResourceChunk))]
+	public string TextStyleName
     {
         get => _textStyleName?.Value ?? string.Empty;
         set => _textStyleName.Value = value;

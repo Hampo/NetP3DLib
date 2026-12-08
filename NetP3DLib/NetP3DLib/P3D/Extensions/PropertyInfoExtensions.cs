@@ -66,17 +66,58 @@ public static class PropertyInfoExtensions
 		if (string.IsNullOrEmpty(chunkName))
 			return null;
 
-		var attributes = GetAttributes(propertyInfo);
+		return FindReferencedChunk(chunk, owner, owner.GetType(), GetAttributes(propertyInfo), chunkName!);
+	}
 
+	public static IReadOnlyList<NamedChunk?>? GetReferencedChunks(this PropertyInfo propertyInfo, Chunk? chunk, object? owner)
+	{
+		if (propertyInfo == null)
+			throw new ArgumentNullException(nameof(propertyInfo));
+
+		if (chunk == null || owner == null)
+			return null;
+
+		var value = propertyInfo.GetValue(owner);
+		if (value == null)
+			return null;
+
+		IEnumerable<string> names = value switch
+		{
+			string name => [ name ],
+			IEnumerable<string> collection => collection,
+			_ => throw new InvalidOperationException($"{propertyInfo.Name} must be a string or implement IEnumerable<string>.")
+		};
+
+		var attributes = GetAttributes(propertyInfo);
 		var ownerType = owner.GetType();
 
+		var referencedChunks = new List<NamedChunk?>();
+
+		foreach (var name in names)
+		{
+			if (string.IsNullOrEmpty(name))
+			{
+				referencedChunks.Add(null);
+				continue;
+			}
+
+			referencedChunks.Add(FindReferencedChunk(chunk, owner, ownerType, attributes, name));
+		}
+
+		return referencedChunks;
+	}
+
+	private static NamedChunk? FindReferencedChunk(Chunk chunk, object owner, Type ownerType, ChunkReferenceAttribute[] attributes, string chunkName)
+	{
 		foreach (var attribute in attributes)
 		{
 			if (attribute.ScopeChunkType == null)
 			{
 				foreach (var chunkType in attribute.ChunkTypes)
-					if (chunk.FindNamedChunkInParentHierarchy(chunkType, chunkName!) is { } namedChunk)
+				{
+					if (chunk.FindNamedChunkInParentHierarchy(chunkType, chunkName) is { } namedChunk)
 						return namedChunk;
+				}
 
 				continue;
 			}
@@ -86,8 +127,10 @@ public static class PropertyInfoExtensions
 				continue;
 
 			foreach (var chunkType in attribute.ChunkTypes)
-				if (scope.GetFirstChunkOfType(chunkType, chunkName!) is { } namedChunk)
+			{
+				if (scope.GetFirstChunkOfType(chunkType, chunkName) is { } namedChunk)
 					return namedChunk;
+			}
 		}
 
 		return null;

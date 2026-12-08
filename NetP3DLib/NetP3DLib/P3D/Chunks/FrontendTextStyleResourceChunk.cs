@@ -37,6 +37,7 @@ public class FrontendTextStyleResourceChunk : NamedChunk
         set => _filename.Value = value;
     }
     private readonly P3DString _inventoryName;
+    [ChunkReference(typeof(TextureFontChunk))]
     public string InventoryName
     {
         get => _inventoryName?.Value ?? string.Empty;
