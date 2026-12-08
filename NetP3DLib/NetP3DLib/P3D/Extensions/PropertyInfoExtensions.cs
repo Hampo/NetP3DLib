@@ -51,7 +51,7 @@ public static class PropertyInfoExtensions
 		return chunks;
 	}
 
-	public static NamedChunk? GetReferencedChunk(this PropertyInfo propertyInfo, Chunk? chunk, object? owner)
+	public static NamedChunk? GetReferencedChunk(this PropertyInfo propertyInfo, Chunk? chunk, object? owner, int index = 0)
 	{
 		if (propertyInfo == null)
 			throw new ArgumentNullException(nameof(propertyInfo));
@@ -62,7 +62,14 @@ public static class PropertyInfoExtensions
 		if (owner == null)
 			return null;
 
-		var chunkName = propertyInfo.GetValue(owner) as string;
+		if (index < 0)
+			throw new ArgumentOutOfRangeException(nameof(index));
+
+		var value = propertyInfo.GetValue(owner);
+		if (value == null)
+			return null;
+
+		var chunkName = GetChunkNameAtIndex(value, index);
 		if (string.IsNullOrEmpty(chunkName))
 			return null;
 
@@ -105,6 +112,33 @@ public static class PropertyInfoExtensions
 		}
 
 		return referencedChunks;
+	}
+
+	private static string? GetChunkNameAtIndex(object value, int index)
+	{
+		if (value is string name)
+		{
+			if (index != 0)
+				throw new ArgumentOutOfRangeException(nameof(index), "A string property only supports index 0.");
+
+			return name;
+		}
+
+		if (value is not IEnumerable<string> names)
+			throw new InvalidOperationException("The property must be a string or implement IEnumerable<string>.");
+
+		if (names is IList<string> list)
+			return list[index];
+
+		using var enumerator = names.GetEnumerator();
+
+		for (int i = 0; i <= index; i++)
+		{
+			if (!enumerator.MoveNext())
+				throw new ArgumentOutOfRangeException(nameof(index));
+		}
+
+		return enumerator.Current;
 	}
 
 	private static NamedChunk? FindReferencedChunk(Chunk chunk, object owner, Type ownerType, ChunkReferenceAttribute[] attributes, string chunkName)
