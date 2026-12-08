@@ -30,12 +30,12 @@ public class AnimatedObjectFactoryChunk : NamedChunk
         }
     }
     
-    private readonly P3DString _baseAnimation;
-	[ChunkReference(typeof(AnimationChunk))]
-	public string BaseAnimation
+    private readonly P3DString _baseDrawable;
+	[ChunkReference(typeof(CompositeDrawableChunk))]
+	public string BaseDrawable
     {
-        get => _baseAnimation?.Value ?? string.Empty;
-        set => _baseAnimation.Value = value;
+        get => _baseDrawable?.Value ?? string.Empty;
+        set => _baseDrawable.Value = value;
     }
     
     private uint _numAnimations;
@@ -61,13 +61,13 @@ public class AnimatedObjectFactoryChunk : NamedChunk
 
             data.AddRange(BitConverter.GetBytes(Version));
             data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(BaseAnimation));
+            data.AddRange(BinaryExtensions.GetP3DStringBytes(BaseDrawable));
             data.AddRange(BitConverter.GetBytes(NumAnimations));
 
             return [.. data];
         }
     }
-    public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(BaseAnimation) + sizeof(uint);
+    public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(BaseDrawable) + sizeof(uint);
 
     public AnimatedObjectFactoryChunk(EndianAwareBinaryReader br) : this(br.ReadUInt32(), br.ReadP3DString(), br.ReadP3DString(), br.ReadUInt32())
     {
@@ -76,7 +76,7 @@ public class AnimatedObjectFactoryChunk : NamedChunk
     public AnimatedObjectFactoryChunk(uint version, string name, string baseAnimation, uint numAnimations) : base(ChunkID, name)
     {
         _version = version;
-        _baseAnimation = new(this, baseAnimation, nameof(BaseAnimation));
+        _baseDrawable = new(this, baseAnimation, nameof(BaseDrawable));
         _numAnimations = numAnimations;
     }
 
@@ -85,17 +85,17 @@ public class AnimatedObjectFactoryChunk : NamedChunk
         foreach (var error in base.ValidateChunk())
             yield return error;
 
-        if (!BaseAnimation.IsValidP3DString())
-            yield return new InvalidP3DStringException(this, nameof(BaseAnimation), BaseAnimation);
+        if (!BaseDrawable.IsValidP3DString())
+            yield return new InvalidP3DStringException(this, nameof(BaseDrawable), BaseDrawable);
     }
 
     protected override void WriteData(EndianAwareBinaryWriter bw)
     {
         bw.Write(Version);
         bw.WriteP3DString(Name);
-        bw.WriteP3DString(BaseAnimation);
+        bw.WriteP3DString(BaseDrawable);
         bw.Write(NumAnimations);
     }
 
-    protected override Chunk CloneSelf() => new AnimatedObjectFactoryChunk(Version, Name, BaseAnimation, NumAnimations);
+    protected override Chunk CloneSelf() => new AnimatedObjectFactoryChunk(Version, Name, BaseDrawable, NumAnimations);
 }
