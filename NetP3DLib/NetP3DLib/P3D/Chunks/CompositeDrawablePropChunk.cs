@@ -13,7 +13,7 @@ public class CompositeDrawablePropChunk : NamedChunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Composite_Drawable_Prop;
 
-	[ChunkReference(typeof(AnimatedObjectChunk), typeof(CompositeDrawableChunk), typeof(OldBillboardQuadGroupChunk), typeof(MeshChunk), typeof(StaticEntityChunk))]
+	[ChunkReference(typeof(AnimatedObjectChunk), typeof(CompositeDrawableChunk), typeof(OldBillboardQuadGroupChunk), typeof(MeshChunk), typeof(ScenegraphChunk), typeof(SkinChunk), typeof(StaticEntityChunk))]
 	public override string Name
 	{
 		get => base.Name;
@@ -91,6 +91,8 @@ public class CompositeDrawablePropChunk : NamedChunk
                      ?? (NamedChunk?)FindNamedChunkInParentHierarchy<CompositeDrawableChunk>(Name)
                      ?? (NamedChunk?)FindNamedChunkInParentHierarchy<OldBillboardQuadGroupChunk>(Name)
                      ?? (NamedChunk?)FindNamedChunkInParentHierarchy<MeshChunk>(Name)
+                     ?? (NamedChunk?)FindNamedChunkInParentHierarchy<ScenegraphChunk>(Name)
+                     ?? (NamedChunk?)FindNamedChunkInParentHierarchy<SkinChunk>(Name)
                      ?? FindNamedChunkInParentHierarchy<StaticEntityChunk>(Name);
             if (chunk == null)
                 yield return new InvalidP3DException(this, $"Could not find drawable chunk with name \"{Name}\" in the parent hierarchy.");
