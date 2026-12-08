@@ -2,6 +2,7 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
+using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using System;
 using System.Collections.Generic;
@@ -81,7 +82,25 @@ public class TextureGlyphListChunk : Chunk
     
     private void Glyphs_PropertyChanged() => OnPropertyChanged(nameof(Glyphs));
 
-    protected override void WriteData(EndianAwareBinaryWriter bw)
+	public override IEnumerable<InvalidP3DException> ValidateChunk()
+	{
+		foreach (var error in base.ValidateChunk())
+			yield return error;
+
+		if (ParentChunk is TextureFontChunk textureFontChunk)
+        {
+            var numTextures = textureFontChunk.NumTextures;
+            for (var i = 0; i < Glyphs.Count; i++)
+            {
+                var glyph = Glyphs[i];
+
+                if (glyph.TextureNum >= numTextures)
+                    yield return new InvalidP3DException(this, $"Glyph {i} references texture {glyph.TextureNum}, but the parent font only has {numTextures} textures.");
+			}
+        }
+	}
+
+	protected override void WriteData(EndianAwareBinaryWriter bw)
     {
         bw.Write(NumGlyphs);
         foreach (var glyph in Glyphs)
