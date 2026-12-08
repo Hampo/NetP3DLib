@@ -215,6 +215,7 @@ public class TextureGlyphListChunk : Chunk
                 if (_advance == value)
                     return;
 
+                _advance = value;
                 PropertyChanged?.Invoke();
             }
         }
