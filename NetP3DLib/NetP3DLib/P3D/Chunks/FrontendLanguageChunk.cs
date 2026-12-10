@@ -222,21 +222,23 @@ public class FrontendLanguageChunk : NamedChunk
         return (hashes, offsets, buffer);
     }
 
-    public uint GetNameHash(string name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentNullException(nameof(name), $"{nameof(name)} cannot be null or empty.");
+	public uint GetNameHash(string name) => GetNameHash(name, Modulo);
 
-        uint Hash = 0;
-        foreach (var c in name)
-        {
-            int i = Convert.ToInt32(c);
-            Hash = (uint)((i + (Hash << 6)) % Modulo);
-        }
-        return Hash;
-    }
+	public static uint GetNameHash(string name, uint modulo)
+	{
+		if (string.IsNullOrEmpty(name))
+			throw new ArgumentNullException(nameof(name), $"{nameof(name)} cannot be null or empty.");
 
-    public string? GetValue(uint hash)
+		uint Hash = 0;
+		foreach (var c in name)
+		{
+			int i = Convert.ToInt32(c);
+			Hash = (uint)((i + (Hash << 6)) % modulo);
+		}
+		return Hash;
+	}
+
+	public string? GetValue(uint hash)
     {
         foreach (var entry in Entries)
             if (entry.Hash == hash)
