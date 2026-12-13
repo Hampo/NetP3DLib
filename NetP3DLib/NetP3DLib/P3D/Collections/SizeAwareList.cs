@@ -131,8 +131,62 @@ public class SizeAwareList<T> : ObservableCollection<T>
         OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, removedItems, index));
     }
 
-    /// <summary>Finds the index of the first element matching the predicate.</summary>
-    public int FindIndex(Predicate<T> match)
+	/// <summary>
+	/// Replaces all items in the collection.
+	/// </summary>
+	public void SetItems(IEnumerable<T> items)
+	{
+		if (items == null)
+			throw new ArgumentNullException(nameof(items));
+
+		var itemsList = new List<T>(items);
+
+		if (itemsList.Count == Count)
+		{
+			var equal = true;
+
+			for (var i = 0; i < Count; i++)
+			{
+				if (!EqualityComparer<T>.Default.Equals(Items[i], itemsList[i]))
+				{
+					equal = false;
+					break;
+				}
+			}
+
+			if (equal)
+				return;
+		}
+
+		CheckReentrancy();
+
+		int oldCount = Count;
+
+		TrackSizeChange(() =>
+		{
+			if (Items is List<T> list)
+			{
+				list.Clear();
+				list.AddRange(itemsList);
+			}
+			else
+			{
+				Items.Clear();
+
+				foreach (var item in itemsList)
+					Items.Add(item);
+			}
+		});
+
+		if (oldCount != Count)
+			OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(Count)));
+
+		OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("Item[]"));
+		OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+	}
+
+	/// <summary>Finds the index of the first element matching the predicate.</summary>
+	public int FindIndex(Predicate<T> match)
     {
         if (match == null) throw new ArgumentNullException(nameof(match));
 
