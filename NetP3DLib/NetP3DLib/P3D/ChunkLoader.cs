@@ -223,7 +223,7 @@ public static partial class ChunkLoader
                     break;
                 }
 
-                Chunk subChunk = LoadChunkCore(br, out var childBytesRead, modifiedChunks, modifiedHeaderSizeChunks, snapshots);
+                Chunk subChunk = LoadChunkCore(br, out var childBytesRead, modifiedChunks, modifiedHeaderSizeChunks, snapshots, trailingData);
 
                 if (childBytesRead == 0)
                     throw new InvalidDataException("Child chunk consumed 0 bytes.");
