@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System.Collections.Generic;
 using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -45,13 +44,13 @@ public class AnimObjWrapperChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
+            data.WriteP3DString(Name);
             data.Add(Version);
             data.Add(_hasAlpha);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(byte) + sizeof(byte);

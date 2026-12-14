@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -150,24 +148,23 @@ public class VolumeImageChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(Width));
-            data.AddRange(BitConverter.GetBytes(Height));
-            data.AddRange(BitConverter.GetBytes(Depth));
-            data.AddRange(BitConverter.GetBytes(Bpp));
-            data.AddRange(BitConverter.GetBytes(_palettized));
-            data.AddRange(BitConverter.GetBytes(_hasAlpha));
-            data.AddRange(BitConverter.GetBytes((uint)Format));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(Width);
+            data.Write(Height);
+            data.Write(Depth);
+            data.Write(Bpp);
+            data.Write(_palettized);
+            data.Write(_hasAlpha);
+            data.Write((uint)Format);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

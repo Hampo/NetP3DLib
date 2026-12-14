@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -123,23 +121,22 @@ public class VertexCompressionHintChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(UV0Size));
-            data.AddRange(BitConverter.GetBytes(UV1Size));
-            data.AddRange(BitConverter.GetBytes(UV2Size));
-            data.AddRange(BitConverter.GetBytes(UV3Size));
-            data.AddRange(BitConverter.GetBytes(NormalSize));
-            data.AddRange(BitConverter.GetBytes(ColourSize));
-            data.AddRange(BitConverter.GetBytes(PositionSize));
+            data.Write(Version);
+            data.Write(UV0Size);
+            data.Write(UV1Size);
+            data.Write(UV2Size);
+            data.Write(UV3Size);
+            data.Write(NormalSize);
+            data.Write(ColourSize);
+            data.Write(PositionSize);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

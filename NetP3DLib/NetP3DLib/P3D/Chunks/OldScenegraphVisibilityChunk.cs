@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -31,13 +29,13 @@ public class OldScenegraphVisibilityChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(NumChildren));
-            data.AddRange(BitConverter.GetBytes(_isVisible));
+            data.WriteP3DString(Name);
+            data.Write(NumChildren);
+            data.Write(_isVisible);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint);

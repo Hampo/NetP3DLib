@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -60,14 +59,14 @@ public class UVListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumUVs));
-            data.AddRange(BitConverter.GetBytes(Channel));
+            data.Write(NumUVs);
+            data.Write(Channel);
             foreach (var uv in UVs)
-                data.AddRange(BinaryExtensions.GetBytes(uv));
+                data.Write(uv);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(float) * 2 * NumUVs;

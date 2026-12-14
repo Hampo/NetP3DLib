@@ -11,13 +11,7 @@ public class CollisionWallChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Collision_Wall;
 
-    public override byte[] DataBytes
-    {
-        get
-        {
-            return [];
-        }
-    }
+    public override byte[] DataBytes => [];
     public override uint DataLength => 0;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Required for ChunkLoader.")]

@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -111,24 +110,23 @@ public class SmartPropChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ObjectFactoryName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Material));
-            data.AddRange(BitConverter.GetBytes(MaterialEnum));
-            data.AddRange(BitConverter.GetBytes(NumBreakables));
-            data.AddRange(BitConverter.GetBytes(RenderingCost));
-            data.AddRange(BitConverter.GetBytes(SimulationCost));
-            data.AddRange(BitConverter.GetBytes(NumStates));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(ObjectFactoryName);
+            data.WriteP3DString(Material);
+            data.Write(MaterialEnum);
+            data.Write(NumBreakables);
+            data.Write(RenderingCost);
+            data.Write(SimulationCost);
+            data.Write(NumStates);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(ObjectFactoryName) + BinaryExtensions.GetP3DStringLength(Material) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

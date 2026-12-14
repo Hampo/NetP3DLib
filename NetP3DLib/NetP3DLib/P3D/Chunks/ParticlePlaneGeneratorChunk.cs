@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -95,21 +93,20 @@ public class ParticlePlaneGeneratorChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(Width));
-            data.AddRange(BitConverter.GetBytes(Height));
-            data.AddRange(BitConverter.GetBytes(HorizontalSpread));
-            data.AddRange(BitConverter.GetBytes(VerticalSpread));
-            data.AddRange(BitConverter.GetBytes(RadialVar));
+            data.Write(Version);
+            data.Write(Width);
+            data.Write(Height);
+            data.Write(HorizontalSpread);
+            data.Write(VerticalSpread);
+            data.Write(RadialVar);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float);

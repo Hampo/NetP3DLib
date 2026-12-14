@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -54,18 +53,17 @@ public class WallChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetBytes(Start));
-            data.AddRange(BinaryExtensions.GetBytes(End));
-            data.AddRange(BinaryExtensions.GetBytes(Normal));
+            data.Write(Start);
+            data.Write(End);
+            data.Write(Normal);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(float) * 3 + sizeof(float) * 3 + sizeof(float) * 3;

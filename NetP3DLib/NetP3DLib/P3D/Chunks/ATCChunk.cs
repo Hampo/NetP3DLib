@@ -46,13 +46,13 @@ public class ATCChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumEntries));
+            data.Write(NumEntries);
             foreach (var entry in Entries)
-                data.AddRange(entry.DataBytes);
+                entry.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength
@@ -233,17 +233,20 @@ public class ATCChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)DataLength);
-
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(SoundResourceDataName));
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(Particle));
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(BreakableObject));
-                data.AddRange(BitConverter.GetBytes(Friction));
-                data.AddRange(BitConverter.GetBytes(Mass));
-                data.AddRange(BitConverter.GetBytes(Elasticity));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)DataLength);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.WriteP3DString(SoundResourceDataName);
+            data.WriteP3DString(Particle);
+            data.WriteP3DString(BreakableObject);
+            data.Write(Friction);
+            data.Write(Mass);
+            data.Write(Elasticity);
         }
 
         [Browsable(false)]

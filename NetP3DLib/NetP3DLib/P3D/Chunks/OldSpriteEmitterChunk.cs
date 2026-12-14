@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -95,23 +94,22 @@ public class OldSpriteEmitterChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ShaderName));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(AngleMode));
-            data.AddRange(BitConverter.GetBytes(Angle));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(TextureAnimMode));
-            data.AddRange(BitConverter.GetBytes(NumTextureFrames));
-            data.AddRange(BitConverter.GetBytes(TextureFrameRate));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(ShaderName);
+            data.WriteFourCC(AngleMode);
+            data.Write(Angle);
+            data.WriteFourCC(TextureAnimMode);
+            data.Write(NumTextureFrames);
+            data.Write(TextureFrameRate);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(ShaderName) + 4 + sizeof(float) + 4 + sizeof(uint) + sizeof(uint);

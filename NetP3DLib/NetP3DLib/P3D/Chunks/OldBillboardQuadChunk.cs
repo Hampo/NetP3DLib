@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -180,28 +179,27 @@ public class OldBillboardQuadChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(BillboardMode));
-            data.AddRange(BinaryExtensions.GetBytes(Translation));
-            data.AddRange(BinaryExtensions.GetBytes(Colour));
-            data.AddRange(BinaryExtensions.GetBytes(UV0));
-            data.AddRange(BinaryExtensions.GetBytes(UV1));
-            data.AddRange(BinaryExtensions.GetBytes(UV2));
-            data.AddRange(BinaryExtensions.GetBytes(UV3));
-            data.AddRange(BitConverter.GetBytes(Width));
-            data.AddRange(BitConverter.GetBytes(Height));
-            data.AddRange(BitConverter.GetBytes(Distance));
-            data.AddRange(BinaryExtensions.GetBytes(UVOffset));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteFourCC(BillboardMode);
+            data.Write(Translation);
+            data.Write(Colour);
+            data.Write(UV0);
+            data.Write(UV1);
+            data.Write(UV2);
+            data.Write(UV3);
+            data.Write(Width);
+            data.Write(Height);
+            data.Write(Distance);
+            data.Write(UVOffset);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + 4 + sizeof(float) * 3 + sizeof(uint) + sizeof(float) * 2 + sizeof(float) * 2 + sizeof(float) * 2 + sizeof(float) * 2 + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) * 2;

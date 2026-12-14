@@ -54,13 +54,13 @@ public class SetChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
+            data.WriteP3DString(Name);
+            data.Write(Version);
             data.Add(NumChildren);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(byte);

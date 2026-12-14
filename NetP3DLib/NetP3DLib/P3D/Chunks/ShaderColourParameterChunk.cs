@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System.Collections.Generic;
 using System.Drawing;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -26,17 +25,16 @@ public class ShaderColourParameterChunk : ParamChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BinaryExtensions.GetBytes(Value));
+            data.WriteFourCC(Param);
+            data.Write(Value);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => 4 + sizeof(uint);

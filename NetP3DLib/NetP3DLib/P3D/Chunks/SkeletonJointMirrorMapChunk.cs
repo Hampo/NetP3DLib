@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -67,19 +65,18 @@ public class SkeletonJointMirrorMapChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(MappedJointIndex));
-            data.AddRange(BitConverter.GetBytes(XAxisMap));
-            data.AddRange(BitConverter.GetBytes(YAxisMap));
-            data.AddRange(BitConverter.GetBytes(ZAxisMap));
+            data.Write(MappedJointIndex);
+            data.Write(XAxisMap);
+            data.Write(YAxisMap);
+            data.Write(ZAxisMap);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float);

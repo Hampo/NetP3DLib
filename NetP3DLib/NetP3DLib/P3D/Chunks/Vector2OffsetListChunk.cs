@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -60,15 +59,15 @@ public class Vector2OffsetListChunk : ParamChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BitConverter.GetBytes(NumOffsets));
+            data.Write(Version);
+            data.WriteFourCC(Param);
+            data.Write(NumOffsets);
             foreach (var offset in Offsets)
-                data.AddRange(offset.DataBytes);
+                offset.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + 4 + sizeof(uint) + Vector2Offset.Size * NumOffsets;
@@ -115,13 +114,16 @@ public class Vector2OffsetListChunk : ParamChunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BitConverter.GetBytes(Index));
-                data.AddRange(BinaryExtensions.GetBytes(Offset));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(Index);
+            data.Write(Offset);
         }
 
         public Vector2Offset(BinaryReader br)

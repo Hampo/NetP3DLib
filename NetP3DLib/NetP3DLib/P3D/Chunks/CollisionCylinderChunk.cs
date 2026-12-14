@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -58,13 +57,13 @@ public class CollisionCylinderChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Radius));
-            data.AddRange(BitConverter.GetBytes(HalfLength));
-            data.AddRange(BitConverter.GetBytes(_flatEnd));
+            data.Write(Radius);
+            data.Write(HalfLength);
+            data.Write(_flatEnd);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(float) + sizeof(float) + sizeof(ushort);

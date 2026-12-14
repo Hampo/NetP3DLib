@@ -47,13 +47,13 @@ public class TextureGlyphListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumGlyphs));
+            data.Write(NumGlyphs);
             foreach (var glyph in Glyphs)
-                data.AddRange(glyph.DataBytes);
+                glyph.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + Glyph.Size * NumGlyphs;
@@ -239,19 +239,22 @@ public class TextureGlyphListChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BitConverter.GetBytes(TextureNum));
-                data.AddRange(BinaryExtensions.GetBytes(BottomLeft));
-                data.AddRange(BinaryExtensions.GetBytes(TopRight));
-                data.AddRange(BitConverter.GetBytes(LeftBearing));
-                data.AddRange(BitConverter.GetBytes(RightBearing));
-                data.AddRange(BitConverter.GetBytes(Width));
-                data.AddRange(BitConverter.GetBytes(Advance));
-                data.AddRange(BitConverter.GetBytes(Code));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(TextureNum);
+            data.Write(BottomLeft);
+            data.Write(TopRight);
+            data.Write(LeftBearing);
+            data.Write(RightBearing);
+            data.Write(Width);
+            data.Write(Advance);
+            data.Write(Code);
         }
 
         public Glyph(BinaryReader br)

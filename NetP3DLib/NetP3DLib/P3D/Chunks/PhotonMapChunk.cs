@@ -113,20 +113,20 @@ public class PhotonMapChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(NumLights));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(NumLights);
             foreach (var light in Lights)
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(light));
+                data.WriteP3DString(light);
             foreach (var lightScale in LightScales)
-                data.AddRange(BitConverter.GetBytes(lightScale));
-            data.AddRange(BitConverter.GetBytes(NumPhotons));
+                data.Write(lightScale);
+            data.Write(NumPhotons);
             foreach (var photon in Photons)
-                data.AddRange(photon.DataBytes);
+                photon.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength
@@ -357,21 +357,24 @@ public class PhotonMapChunk : NamedChunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BinaryExtensions.GetBytes(Position));
-                data.AddRange(BitConverter.GetBytes(Plane));
-                data.Add(Theta);
-                data.Add(Phi);
-                data.AddRange(BitConverter.GetBytes(RedPower));
-                data.AddRange(BitConverter.GetBytes(GreenPower));
-                data.AddRange(BitConverter.GetBytes(BluePower));
-                data.AddRange(BitConverter.GetBytes(AlphaPower));
-                data.Add(NumScatterings);
-                data.Add(LightIndex);
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(Position);
+            data.Write(Plane);
+            data.Add(Theta);
+            data.Add(Phi);
+            data.Write(RedPower);
+            data.Write(GreenPower);
+            data.Write(BluePower);
+            data.Write(AlphaPower);
+            data.Add(NumScatterings);
+            data.Add(LightIndex);
         }
 
         public Photon(BinaryReader br)

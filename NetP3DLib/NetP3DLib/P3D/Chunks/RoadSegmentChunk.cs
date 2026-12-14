@@ -49,19 +49,18 @@ public class RoadSegmentChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(RoadDataSegment));
-            data.AddRange(BinaryExtensions.GetBytes(Transform));
-            data.AddRange(BinaryExtensions.GetBytes(Scale));
+            data.WriteP3DString(Name);
+            data.WriteP3DString(RoadDataSegment);
+            data.Write(Transform);
+            data.Write(Scale);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(RoadDataSegment) + sizeof(float) * 16 + sizeof(float) * 16;

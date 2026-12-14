@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -140,26 +139,25 @@ public class OldBaseEmitterChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(ParticleType));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(GeneratorType));
-            data.AddRange(BitConverter.GetBytes(_zTest));
-            data.AddRange(BitConverter.GetBytes(_zWrite));
-            data.AddRange(BitConverter.GetBytes(_fog));
-            data.AddRange(BitConverter.GetBytes(MaxParticles));
-            data.AddRange(BitConverter.GetBytes(_infiniteLife));
-            data.AddRange(BitConverter.GetBytes(RotationalCohesion));
-            data.AddRange(BitConverter.GetBytes(TranslationCohesion));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteFourCC(ParticleType);
+            data.WriteFourCC(GeneratorType);
+            data.Write(_zTest);
+            data.Write(_zWrite);
+            data.Write(_fog);
+            data.Write(MaxParticles);
+            data.Write(_infiniteLife);
+            data.Write(RotationalCohesion);
+            data.Write(TranslationCohesion);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + 4 + 4 + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) + sizeof(float);

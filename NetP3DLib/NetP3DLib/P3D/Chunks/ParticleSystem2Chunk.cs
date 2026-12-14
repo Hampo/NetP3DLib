@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -103,18 +101,18 @@ public class ParticleSystem2Chunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(FrameRate));
-            data.AddRange(BitConverter.GetBytes(NumFrames));
-            data.AddRange(BitConverter.GetBytes(IsCyclic));
-            data.AddRange(BinaryExtensions.GetBytes(Rotation));
-            data.AddRange(BinaryExtensions.GetBytes(Translation));
-            data.AddRange(BitConverter.GetBytes(NumEmitters));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.Write(FrameRate);
+            data.Write(NumFrames);
+            data.Write(IsCyclic);
+            data.Write(Rotation);
+            data.Write(Translation);
+            data.Write(NumEmitters);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + sizeof(float) + sizeof(uint) + sizeof(uint) + sizeof(float) * 4 + sizeof(float) * 3 + sizeof(uint);

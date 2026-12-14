@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -90,18 +89,18 @@ public class FrameControllerChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Type));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(CycleMode));
-            data.AddRange(BitConverter.GetBytes(NumCycles));
-            data.AddRange(BitConverter.GetBytes(InfiniteCycle));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(HierarchyName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(AnimationName));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteFourCC(Type);
+            data.WriteFourCC(CycleMode);
+            data.Write(NumCycles);
+            data.Write(InfiniteCycle);
+            data.WriteP3DString(HierarchyName);
+            data.WriteP3DString(AnimationName);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + 4 + 4 + sizeof(uint) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(HierarchyName) + BinaryExtensions.GetP3DStringLength(AnimationName);

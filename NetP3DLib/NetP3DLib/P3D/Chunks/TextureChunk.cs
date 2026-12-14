@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -174,25 +173,24 @@ public class TextureChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(Width));
-            data.AddRange(BitConverter.GetBytes(Height));
-            data.AddRange(BitConverter.GetBytes(Bpp));
-            data.AddRange(BitConverter.GetBytes(AlphaDepth));
-            data.AddRange(BitConverter.GetBytes(NumMipMaps));
-            data.AddRange(BitConverter.GetBytes((uint)TextureType));
-            data.AddRange(BitConverter.GetBytes((uint)UsageHint));
-            data.AddRange(BitConverter.GetBytes(Priority));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(Width);
+            data.Write(Height);
+            data.Write(Bpp);
+            data.Write(AlphaDepth);
+            data.Write(NumMipMaps);
+            data.Write((uint)TextureType);
+            data.Write((uint)UsageHint);
+            data.Write(Priority);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

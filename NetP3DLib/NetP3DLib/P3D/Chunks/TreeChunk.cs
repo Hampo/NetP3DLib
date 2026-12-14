@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -42,18 +41,17 @@ public class TreeChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumNodes));
-            data.AddRange(BinaryExtensions.GetBytes(BoundsMin));
-            data.AddRange(BinaryExtensions.GetBytes(BoundsMax));
+            data.Write(NumNodes);
+            data.Write(BoundsMin);
+            data.Write(BoundsMax);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(float) * 3 + sizeof(float) * 3;

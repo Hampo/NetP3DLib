@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -243,32 +242,31 @@ public class FrontendMultiTextChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(PositionX));
-            data.AddRange(BitConverter.GetBytes(PositionY));
-            data.AddRange(BitConverter.GetBytes(DimensionX));
-            data.AddRange(BitConverter.GetBytes(DimensionY));
-            data.AddRange(BitConverter.GetBytes((uint)JustificationX));
-            data.AddRange(BitConverter.GetBytes((uint)JustificationY));
-            data.AddRange(BinaryExtensions.GetBytes(Colour));
-            data.AddRange(BitConverter.GetBytes(Translucency));
-            data.AddRange(BitConverter.GetBytes(RotationValue));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(TextStyleName));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(PositionX);
+            data.Write(PositionY);
+            data.Write(DimensionX);
+            data.Write(DimensionY);
+            data.Write((uint)JustificationX);
+            data.Write((uint)JustificationY);
+            data.Write(Colour);
+            data.Write(Translucency);
+            data.Write(RotationValue);
+            data.WriteP3DString(TextStyleName);
             data.Add(_shadowEnabled);
-            data.AddRange(BinaryExtensions.GetBytes(ShadowColour));
-            data.AddRange(BitConverter.GetBytes(ShadowOffsetX));
-            data.AddRange(BitConverter.GetBytes(ShadowOffsetY));
-            data.AddRange(BitConverter.GetBytes(CurrentText));
+            data.Write(ShadowColour);
+            data.Write(ShadowOffsetX);
+            data.Write(ShadowOffsetY);
+            data.Write(CurrentText);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(int) + sizeof(int) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) + BinaryExtensions.GetP3DStringLength(TextStyleName) + sizeof(byte) + sizeof(uint) + sizeof(int) + sizeof(int) + sizeof(uint);

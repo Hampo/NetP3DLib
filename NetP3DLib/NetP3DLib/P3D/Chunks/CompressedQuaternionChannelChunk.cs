@@ -88,26 +88,26 @@ public class CompressedQuaternionChannelChunk : ParamChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BitConverter.GetBytes(NumFrames));
+            data.Write(Version);
+            data.WriteFourCC(Param);
+            data.Write(NumFrames);
             foreach (var frame in Frames)
-                data.AddRange(BitConverter.GetBytes(frame));
+                data.Write(frame);
             foreach (var value in Values)
             {
                 short W = (short)Math.Round(value.W * short.MaxValue);
                 short X = (short)Math.Round(value.X * short.MaxValue);
                 short Y = (short)Math.Round(value.Y * short.MaxValue);
                 short Z = (short)Math.Round(value.Z * short.MaxValue);
-                data.AddRange(BitConverter.GetBytes(W));
-                data.AddRange(BitConverter.GetBytes(X));
-                data.AddRange(BitConverter.GetBytes(Y));
-                data.AddRange(BitConverter.GetBytes(Z));
+                data.Write(W);
+                data.Write(X);
+                data.Write(Y);
+                data.Write(Z);
             }
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + 4 + sizeof(uint) + sizeof(ushort) * NumFrames + sizeof(short) * 4 * NumValues;

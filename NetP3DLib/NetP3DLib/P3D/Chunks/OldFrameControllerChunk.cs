@@ -99,15 +99,15 @@ public class OldFrameControllerChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes((uint)Type));
-            data.AddRange(BitConverter.GetBytes(FrameOffset));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(HierarchyName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(AnimationName));
+            var data = new ChunkDataWriter((int)DataLength);
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.Write((uint)Type);
+            data.Write(FrameOffset);
+            data.WriteP3DString(HierarchyName);
+            data.WriteP3DString(AnimationName);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(float) + BinaryExtensions.GetP3DStringLength(HierarchyName) + BinaryExtensions.GetP3DStringLength(AnimationName);

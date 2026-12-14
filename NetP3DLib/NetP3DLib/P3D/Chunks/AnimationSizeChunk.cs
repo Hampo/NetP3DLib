@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -36,15 +34,15 @@ public class AnimationSizeChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(PC));
-            data.AddRange(BitConverter.GetBytes(PS2));
-            data.AddRange(BitConverter.GetBytes(XBOX));
-            data.AddRange(BitConverter.GetBytes(GC));
+            data.Write(Version);
+            data.Write(PC);
+            data.Write(PS2);
+            data.Write(XBOX);
+            data.Write(GC);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

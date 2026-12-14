@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -83,20 +81,19 @@ public class FollowCameraDataChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Index));
-            data.AddRange(BitConverter.GetBytes(Rotation));
-            data.AddRange(BitConverter.GetBytes(Elevation));
-            data.AddRange(BitConverter.GetBytes(Magnitude));
-            data.AddRange(BinaryExtensions.GetBytes(TargetOffset));
+            data.Write(Index);
+            data.Write(Rotation);
+            data.Write(Elevation);
+            data.Write(Magnitude);
+            data.Write(TargetOffset);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) * 3;

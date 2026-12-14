@@ -60,14 +60,14 @@ public class TerrainTypeListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(NumTypes));
+            data.Write(Version);
+            data.Write(NumTypes);
             foreach (var type in Types)
                 data.Add(type.Value);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(byte) * NumTypes;

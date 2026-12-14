@@ -73,24 +73,24 @@ public class FrontendLanguageChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
+            data.WriteP3DString(Name);
             data.Add((byte)Language);
-            data.AddRange(BitConverter.GetBytes(NumEntries));
-            data.AddRange(BitConverter.GetBytes(Modulo));
+            data.Write(NumEntries);
+            data.Write(Modulo);
 
             (List<uint> Hashes, List<uint> Offsets, List<ushort> Buffer) = BuildData();
 
-            data.AddRange(BitConverter.GetBytes(Buffer.Count * 2));
+            data.Write(Buffer.Count * 2);
             foreach (var hash in Hashes)
-                data.AddRange(BitConverter.GetBytes(hash));
+                data.Write(hash);
             foreach (var offset in Offsets)
-                data.AddRange(BitConverter.GetBytes(offset));
+                data.Write(offset);
             foreach (var code in Buffer)
-                data.AddRange(BitConverter.GetBytes(code));
+                data.Write(code);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + 1 + sizeof(uint) + sizeof(uint) + sizeof(uint) + (Entries == null ? 0 : sizeof(uint) * (uint)Entries.Count + sizeof(uint) * (uint)Entries.Count + (uint)(BuildData().Buffer.Count * 2));

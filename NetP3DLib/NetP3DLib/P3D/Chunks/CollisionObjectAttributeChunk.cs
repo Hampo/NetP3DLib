@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -134,24 +132,23 @@ public class CollisionObjectAttributeChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(_isStatic));
-            data.AddRange(BitConverter.GetBytes(DefaultArea));
-            data.AddRange(BitConverter.GetBytes(_canRoll));
-            data.AddRange(BitConverter.GetBytes(_canSlide));
-            data.AddRange(BitConverter.GetBytes(_canSpin));
-            data.AddRange(BitConverter.GetBytes(_canBounce));
-            data.AddRange(BitConverter.GetBytes(ExtraAttribute1));
-            data.AddRange(BitConverter.GetBytes(ExtraAttribute2));
-            data.AddRange(BitConverter.GetBytes(ExtraAttribute3));
+            data.Write(_isStatic);
+            data.Write(DefaultArea);
+            data.Write(_canRoll);
+            data.Write(_canSlide);
+            data.Write(_canSpin);
+            data.Write(_canBounce);
+            data.Write(ExtraAttribute1);
+            data.Write(ExtraAttribute2);
+            data.Write(ExtraAttribute3);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(ushort) + sizeof(uint) + sizeof(ushort) + sizeof(ushort) + sizeof(ushort) + sizeof(ushort) + sizeof(uint) + sizeof(uint) + sizeof(uint);

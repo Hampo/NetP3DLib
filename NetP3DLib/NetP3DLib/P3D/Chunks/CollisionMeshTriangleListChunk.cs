@@ -44,13 +44,13 @@ public class CollisionMeshTriangleListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumTriangles));
+            data.Write(NumTriangles);
             foreach (var entry in Triangles)
-                data.AddRange(entry.DataBytes);
+                entry.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + Triangle.Size * NumTriangles;
@@ -160,15 +160,18 @@ public class CollisionMeshTriangleListChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BitConverter.GetBytes(Index0));
-                data.AddRange(BitConverter.GetBytes(Index1));
-                data.AddRange(BitConverter.GetBytes(Index2));
-                data.AddRange(BitConverter.GetBytes(Flags));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(Index0);
+            data.Write(Index1);
+            data.Write(Index2);
+            data.Write(Flags);
         }
 
         public Triangle(BinaryReader br)

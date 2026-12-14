@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 
@@ -125,18 +123,18 @@ public class LightChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes((uint)Type));
-            data.AddRange(BinaryExtensions.GetBytes(Colour));
-            data.AddRange(BitConverter.GetBytes(Constant));
-            data.AddRange(BitConverter.GetBytes(Linear));
-            data.AddRange(BitConverter.GetBytes(Squared));
-            data.AddRange(BitConverter.GetBytes(_enabled));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write((uint)Type);
+            data.Write(Colour);
+            data.Write(Constant);
+            data.Write(Linear);
+            data.Write(Squared);
+            data.Write(_enabled);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(uint);

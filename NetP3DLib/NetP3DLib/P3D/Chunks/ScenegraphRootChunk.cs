@@ -1,7 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -24,12 +23,13 @@ public class ScenegraphRootChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            return BitConverter.GetBytes(Version);
+            var data = new ChunkDataWriter((int)DataLength);
+            data.Write(Version);
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint);

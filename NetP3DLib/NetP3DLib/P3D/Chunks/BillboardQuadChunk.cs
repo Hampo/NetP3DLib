@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -121,24 +120,23 @@ public class BillboardQuadChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(CutOffEnabled));
-            data.AddRange(BitConverter.GetBytes(Perspective));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(AxisMode));
-            data.AddRange(BinaryExtensions.GetBytes(Colour));
-            data.AddRange(BitConverter.GetBytes(Width));
-            data.AddRange(BitConverter.GetBytes(Height));
-            data.AddRange(BitConverter.GetBytes(Distance));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.Write(CutOffEnabled);
+            data.Write(Perspective);
+            data.WriteFourCC(AxisMode);
+            data.Write(Colour);
+            data.Write(Width);
+            data.Write(Height);
+            data.Write(Distance);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + 4 + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float);

@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -61,19 +59,18 @@ public class TriggerVolumeChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes((uint)Type));
-            data.AddRange(BinaryExtensions.GetBytes(HalfExtents));
-            data.AddRange(BinaryExtensions.GetBytes(Matrix));
+            data.WriteP3DString(Name);
+            data.Write((uint)Type);
+            data.Write(HalfExtents);
+            data.Write(Matrix);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(float) * 3 + sizeof(float) * 16;

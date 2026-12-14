@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -73,15 +72,15 @@ public class AnimationChannelCountChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(ChannelChunkID));
-            data.AddRange(BitConverter.GetBytes(NumNumKeys));
+            data.Write(Version);
+            data.Write(ChannelChunkID);
+            data.Write(NumNumKeys);
             foreach (var key in NumKeys)
-                data.AddRange(BitConverter.GetBytes(key));
+                data.Write(key);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(ushort) * NumNumKeys;

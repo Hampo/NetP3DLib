@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -87,18 +86,18 @@ public class FrontendProjectChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(ResolutionX));
-            data.AddRange(BitConverter.GetBytes(ResolutionY));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Platform));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(PagePath));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ResourcePath));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ScreenPath));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(ResolutionX);
+            data.Write(ResolutionY);
+            data.WriteP3DString(Platform);
+            data.WriteP3DString(PagePath);
+            data.WriteP3DString(ResourcePath);
+            data.WriteP3DString(ScreenPath);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(Platform) + BinaryExtensions.GetP3DStringLength(PagePath) + BinaryExtensions.GetP3DStringLength(ResourcePath) + BinaryExtensions.GetP3DStringLength(ScreenPath);

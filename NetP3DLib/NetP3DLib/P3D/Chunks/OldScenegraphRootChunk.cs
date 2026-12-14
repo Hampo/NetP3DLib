@@ -9,13 +9,7 @@ public class OldScenegraphRootChunk : Chunk
 {
     public const ChunkIdentifier ChunkID = ChunkIdentifier.Old_Scenegraph_Root;
 
-    public override byte[] DataBytes
-    {
-        get
-        {
-            return [];
-        }
-    }
+    public override byte[] DataBytes => [];
     public override uint DataLength => 0;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Required for ChunkLoader.")]

@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -71,17 +69,16 @@ public class BreakableObjectChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes((int)Index));
-            data.AddRange(BitConverter.GetBytes(MaxInstances));
+            data.Write((int)Index);
+            data.Write(MaxInstances);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(int) + sizeof(uint);

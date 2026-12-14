@@ -72,17 +72,17 @@ public class LocatorChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes((uint)LocatorType));
-            data.AddRange(BitConverter.GetBytes(DataLen));
+            data.WriteP3DString(Name);
+            data.Write((uint)LocatorType);
+            data.Write(DataLen);
             foreach (var item in TypeData.DataArray)
-                data.AddRange(BitConverter.GetBytes(item));
-            data.AddRange(BinaryExtensions.GetBytes(Position));
-            data.AddRange(BitConverter.GetBytes(TriggerCount));
+                data.Write(item);
+            data.Write(Position);
+            data.Write(TriggerCount);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) * DataLen + sizeof(float) * 3 + sizeof(uint);

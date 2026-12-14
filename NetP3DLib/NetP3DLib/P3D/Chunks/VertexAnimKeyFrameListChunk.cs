@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -85,16 +84,16 @@ public class VertexAnimKeyFrameListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(NumKeyFrameIds));
+            data.Write(Version);
+            data.Write(NumKeyFrameIds);
             foreach (var keyFrameId in KeyFrameIds)
-                data.AddRange(BitConverter.GetBytes(keyFrameId));
+                data.Write(keyFrameId);
             foreach (var keyFrameCount in KeyFrameCounts)
-                data.AddRange(BitConverter.GetBytes(keyFrameCount));
+                data.Write(keyFrameCount);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(uint) * NumKeyFrameIds + sizeof(uint) * NumKeyFrameCounts;

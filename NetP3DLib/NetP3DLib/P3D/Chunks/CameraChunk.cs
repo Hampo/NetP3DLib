@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Numerics;
 
@@ -127,24 +125,23 @@ public class CameraChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(FOV));
-            data.AddRange(BitConverter.GetBytes(AspectRatio));
-            data.AddRange(BitConverter.GetBytes(NearClip));
-            data.AddRange(BitConverter.GetBytes(FarClip));
-            data.AddRange(BinaryExtensions.GetBytes(Position));
-            data.AddRange(BinaryExtensions.GetBytes(Look));
-            data.AddRange(BinaryExtensions.GetBytes(Up));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(FOV);
+            data.Write(AspectRatio);
+            data.Write(NearClip);
+            data.Write(FarClip);
+            data.Write(Position);
+            data.Write(Look);
+            data.Write(Up);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) * 3 + sizeof(float) * 3 + sizeof(float) * 3;

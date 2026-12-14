@@ -46,13 +46,13 @@ public class MatrixListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumMatrices));
+            data.Write(NumMatrices);
             foreach (var mat in Matrices)
-                data.AddRange(mat.DataBytes);
+                mat.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) * NumMatrices;
@@ -166,7 +166,23 @@ public class MatrixListChunk : Chunk
         }
 
         [Browsable(false)]
-        public byte[] DataBytes => [D, C, B, A];
+        public byte[] DataBytes
+        {
+            get
+            {
+                var data = new ChunkDataWriter(4);
+                WriteTo(ref data);
+                return data.ToArray();
+            }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Add(D);
+            data.Add(C);
+            data.Add(B);
+            data.Add(A);
+        }
 
         public Matrix(BinaryReader br)
         {

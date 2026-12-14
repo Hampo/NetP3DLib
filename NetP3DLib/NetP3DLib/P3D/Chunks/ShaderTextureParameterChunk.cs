@@ -25,12 +25,12 @@ public class ShaderTextureParameterChunk : ParamChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Value));
+            data.WriteFourCC(Param);
+            data.WriteP3DString(Value);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => 4 + BinaryExtensions.GetP3DStringLength(Value);

@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -72,16 +71,16 @@ public class BooleanChannelChunk : ParamChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BitConverter.GetBytes((ushort)(StartState ? 1 : 0)));
-            data.AddRange(BitConverter.GetBytes(NumValues));
+            data.Write(Version);
+            data.WriteFourCC(Param);
+            data.Write((ushort)(StartState ? 1 : 0));
+            data.Write(NumValues);
             foreach (var value in Values)
-                data.AddRange(BitConverter.GetBytes(value));
+                data.Write(value);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + 4 + sizeof(ushort) + sizeof(uint) + sizeof(ushort) * NumValues;

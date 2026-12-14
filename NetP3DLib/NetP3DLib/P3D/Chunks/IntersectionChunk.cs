@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -65,19 +64,18 @@ public class IntersectionChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetBytes(Position));
-            data.AddRange(BitConverter.GetBytes(Radius));
-            data.AddRange(BitConverter.GetBytes((uint)TrafficBehaviour));
+            data.WriteP3DString(Name);
+            data.Write(Position);
+            data.Write(Radius);
+            data.Write((uint)TrafficBehaviour);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(float) * 3 + sizeof(float) + sizeof(uint);

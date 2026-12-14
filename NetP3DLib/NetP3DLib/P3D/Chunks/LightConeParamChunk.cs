@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -67,19 +65,18 @@ public class LightConeParamChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Phi));
-            data.AddRange(BitConverter.GetBytes(Theta));
-            data.AddRange(BitConverter.GetBytes(Falloff));
-            data.AddRange(BitConverter.GetBytes(Range));
+            data.Write(Phi);
+            data.Write(Theta);
+            data.Write(Falloff);
+            data.Write(Range);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float);

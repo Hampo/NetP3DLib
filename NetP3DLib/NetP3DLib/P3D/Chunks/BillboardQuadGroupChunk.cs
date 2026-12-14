@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -97,18 +96,18 @@ public class BillboardQuadGroupChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Shader));
-            data.AddRange(BitConverter.GetBytes(CutOffEnabled));
-            data.AddRange(BitConverter.GetBytes(ZTest));
-            data.AddRange(BitConverter.GetBytes(ZWrite));
-            data.AddRange(BitConverter.GetBytes(OcclusionCulling));
-            data.AddRange(BitConverter.GetBytes(NumQuads));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(Shader);
+            data.Write(CutOffEnabled);
+            data.Write(ZTest);
+            data.Write(ZWrite);
+            data.Write(OcclusionCulling);
+            data.Write(NumQuads);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(Shader) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

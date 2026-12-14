@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -79,21 +78,20 @@ public class PhysicsObjectChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(MaterialName));
-            data.AddRange(BitConverter.GetBytes(NumJoints));
-            data.AddRange(BitConverter.GetBytes(Volume));
-            data.AddRange(BitConverter.GetBytes(RestingSensitivity));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.WriteP3DString(MaterialName);
+            data.Write(NumJoints);
+            data.Write(Volume);
+            data.Write(RestingSensitivity);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(MaterialName) + sizeof(uint) + sizeof(float) + sizeof(float);

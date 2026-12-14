@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -72,15 +70,15 @@ public class MultiControllerChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(Length));
-            data.AddRange(BitConverter.GetBytes(Framerate));
-            data.AddRange(BitConverter.GetBytes(NumTracks));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(Length);
+            data.Write(Framerate);
+            data.Write(NumTracks);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(uint);

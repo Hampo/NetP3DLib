@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -102,21 +100,20 @@ public class PhysicsJointChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Index));
-            data.AddRange(BitConverter.GetBytes(Volume));
-            data.AddRange(BitConverter.GetBytes(Stiffness));
-            data.AddRange(BitConverter.GetBytes(MaxAngle));
-            data.AddRange(BitConverter.GetBytes(MinAngle));
-            data.AddRange(BitConverter.GetBytes((int)DegreesOfFreedom));
+            data.Write(Index);
+            data.Write(Volume);
+            data.Write(Stiffness);
+            data.Write(MaxAngle);
+            data.Write(MinAngle);
+            data.Write((int)DegreesOfFreedom);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(int) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(int);

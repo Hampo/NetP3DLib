@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -99,18 +98,18 @@ public class TextureFontChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Shader));
-            data.AddRange(BitConverter.GetBytes(FontSize));
-            data.AddRange(BitConverter.GetBytes(FontWidth));
-            data.AddRange(BitConverter.GetBytes(FontHeight));
-            data.AddRange(BitConverter.GetBytes(FontBaseLine));
-            data.AddRange(BitConverter.GetBytes(NumTextures));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(Shader);
+            data.Write(FontSize);
+            data.Write(FontWidth);
+            data.Write(FontHeight);
+            data.Write(FontBaseLine);
+            data.Write(NumTextures);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(Shader) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(uint);

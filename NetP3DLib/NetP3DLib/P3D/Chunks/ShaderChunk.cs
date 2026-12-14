@@ -118,17 +118,17 @@ public class ShaderChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(PddiShaderName));
-            data.AddRange(BitConverter.GetBytes(_hasTranslucency));
-            data.AddRange(BitConverter.GetBytes((int)VertexNeeds));
-            data.AddRange(BitConverter.GetBytes((int)~VertexMask));
-            data.AddRange(BitConverter.GetBytes(NumParams));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.WriteP3DString(PddiShaderName);
+            data.Write(_hasTranslucency);
+            data.Write((int)VertexNeeds);
+            data.Write((int)~VertexMask);
+            data.Write(NumParams);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(PddiShaderName) + sizeof(uint) + sizeof(int) + sizeof(int) + sizeof(uint);

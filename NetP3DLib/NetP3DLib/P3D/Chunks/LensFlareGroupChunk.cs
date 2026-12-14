@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -108,19 +107,19 @@ public class LensFlareGroupChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ShaderName));
-            data.AddRange(BitConverter.GetBytes(_zTest));
-            data.AddRange(BitConverter.GetBytes(_zWrite));
-            data.AddRange(BitConverter.GetBytes(_fog));
-            data.AddRange(BitConverter.GetBytes(SourceRadius));
-            data.AddRange(BitConverter.GetBytes(EdgeRadius));
-            data.AddRange(BitConverter.GetBytes(NumLensFlares));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(ShaderName);
+            data.Write(_zTest);
+            data.Write(_zWrite);
+            data.Write(_fog);
+            data.Write(SourceRadius);
+            data.Write(EdgeRadius);
+            data.Write(NumLensFlares);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(ShaderName) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(uint);

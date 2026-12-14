@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -105,16 +104,16 @@ public class RoadChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Type));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(StartIntersection));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(EndIntersection));
-            data.AddRange(BitConverter.GetBytes(MaximumCars));
-            data.AddRange(BitConverter.GetBytes(_bitmask));
+            data.WriteP3DString(Name);
+            data.Write(Type);
+            data.WriteP3DString(StartIntersection);
+            data.WriteP3DString(EndIntersection);
+            data.Write(MaximumCars);
+            data.Write(_bitmask);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(StartIntersection) + BinaryExtensions.GetP3DStringLength(EndIntersection) + sizeof(uint) + sizeof(byte) + sizeof(byte) + sizeof(byte) + sizeof(byte);

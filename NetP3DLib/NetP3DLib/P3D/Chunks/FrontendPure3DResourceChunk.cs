@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -59,16 +58,16 @@ public class FrontendPure3DResourceChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Filename));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(InventoryName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(CameraName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(AnimationName));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.WriteP3DString(Filename);
+            data.WriteP3DString(InventoryName);
+            data.WriteP3DString(CameraName);
+            data.WriteP3DString(AnimationName);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + BinaryExtensions.GetP3DStringLength(Filename) + BinaryExtensions.GetP3DStringLength(InventoryName) + BinaryExtensions.GetP3DStringLength(CameraName) + BinaryExtensions.GetP3DStringLength(AnimationName);

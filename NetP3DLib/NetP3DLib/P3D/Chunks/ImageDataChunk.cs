@@ -15,9 +15,6 @@ public class ImageDataChunk : Chunk
 
     private readonly Action _imageDataChanged;
     private ObservableByteArray _imageData;
-    /// <summary>
-    /// Property <c>Data</c> is the chunk's header data.
-    /// </summary>
     public ObservableByteArray ImageData
     {
         get => _imageData;
@@ -40,12 +37,15 @@ public class ImageDataChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var imageData = ImageData.RawArray;
+            int imageLength = imageData.Length;
 
-            data.AddRange(BitConverter.GetBytes(ImageData.Length));
-            data.AddRange([.. ImageData]);
+            var data = new ChunkDataWriter(sizeof(int) + imageLength);
 
-            return [.. data];
+            data.Write(imageLength);
+            data.AddRange(imageData);
+
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + (uint)ImageData.Length;

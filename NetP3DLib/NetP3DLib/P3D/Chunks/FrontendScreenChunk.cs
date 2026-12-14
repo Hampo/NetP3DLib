@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -61,15 +60,15 @@ public class FrontendScreenChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(NumPageNames));
+            data.WriteP3DString(Name);
+            data.Write(Version);
+            data.Write(NumPageNames);
             foreach (var pageName in PageNames)
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(pageName));
+                data.WriteP3DString(pageName);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength

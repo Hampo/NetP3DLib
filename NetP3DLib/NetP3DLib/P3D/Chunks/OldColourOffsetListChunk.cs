@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -58,14 +57,14 @@ public class OldColourOffsetListChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BitConverter.GetBytes(NumOffsets));
+            data.Write(Version);
+            data.Write(NumOffsets);
             foreach (var offset in Offsets)
-                data.AddRange(BinaryExtensions.GetBytes(offset));
+                data.Write(offset);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + sizeof(uint) * NumOffsets;

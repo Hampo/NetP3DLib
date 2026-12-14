@@ -3,7 +3,6 @@ using NetP3DLib.Numerics;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -26,16 +25,15 @@ public class PhysicsInertiaMatrixChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetBytes(Matrix));
+            data.Write(Matrix);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => SymmetricMatrix3x3.SizeInBytes;

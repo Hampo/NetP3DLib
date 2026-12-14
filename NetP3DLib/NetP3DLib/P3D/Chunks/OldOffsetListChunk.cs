@@ -86,21 +86,20 @@ public class OldOffsetListChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumOffsets));
-            data.AddRange(BitConverter.GetBytes(KeyIndex));
+            data.Write(NumOffsets);
+            data.Write(KeyIndex);
             foreach (var offset in Offsets)
-                data.AddRange(offset.DataBytes);
+                offset.WriteTo(ref data);
             if (HasPrimGroupIndex)
-                data.AddRange(BitConverter.GetBytes(PrimGroupIndex));
+                data.Write(PrimGroupIndex);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(uint) + OffsetEntry.Size * NumOffsets + (HasPrimGroupIndex ? sizeof(uint) : 0u);
@@ -209,13 +208,16 @@ public class OldOffsetListChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BitConverter.GetBytes(Index));
-                data.AddRange(BinaryExtensions.GetBytes(Offset));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(Index);
+            data.Write(Offset);
         }
 
         public OffsetEntry(BinaryReader br)

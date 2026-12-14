@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -173,27 +171,26 @@ public class RailCamChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes((uint)Behaviour));
-            data.AddRange(BitConverter.GetBytes(MinRadius));
-            data.AddRange(BitConverter.GetBytes(MaxRadius));
-            data.AddRange(BitConverter.GetBytes(_trackRail));
-            data.AddRange(BitConverter.GetBytes(TrackDist));
-            data.AddRange(BitConverter.GetBytes(_reverseSense));
-            data.AddRange(BitConverter.GetBytes(FOV));
-            data.AddRange(BinaryExtensions.GetBytes(TargetOffset));
-            data.AddRange(BinaryExtensions.GetBytes(AxisPlay));
-            data.AddRange(BitConverter.GetBytes(PositionLag));
-            data.AddRange(BitConverter.GetBytes(TargetLag));
+            data.WriteP3DString(Name);
+            data.Write((uint)Behaviour);
+            data.Write(MinRadius);
+            data.Write(MaxRadius);
+            data.Write(_trackRail);
+            data.Write(TrackDist);
+            data.Write(_reverseSense);
+            data.Write(FOV);
+            data.Write(TargetOffset);
+            data.Write(AxisPlay);
+            data.Write(PositionLag);
+            data.Write(TargetLag);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(uint) + sizeof(float) + sizeof(uint) + sizeof(float) + sizeof(float) * 3 + sizeof(float) * 3 + sizeof(float) + sizeof(float);

@@ -31,12 +31,12 @@ public class FrontendStringTextBibleChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(BibleName));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(StringID));
+            data.WriteP3DString(BibleName);
+            data.WriteP3DString(StringID);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(BibleName) + BinaryExtensions.GetP3DStringLength(StringID);

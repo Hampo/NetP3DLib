@@ -27,16 +27,15 @@ public class CollisionOrientedBoundingBoxChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetBytes(HalfExtents));
+            data.Write(HalfExtents);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(float) * 3;

@@ -3,7 +3,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -60,23 +59,22 @@ public class StatePropStateDataV1Chunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(_autoTransition));
-            data.AddRange(BitConverter.GetBytes(OutState));
-            data.AddRange(BitConverter.GetBytes(NumDrawables));
-            data.AddRange(BitConverter.GetBytes(NumFrameControllers));
-            data.AddRange(BitConverter.GetBytes(NumEvents));
-            data.AddRange(BitConverter.GetBytes(NumCallbacks));
-            data.AddRange(BitConverter.GetBytes(OutFrame));
+            data.WriteP3DString(Name);
+            data.Write(_autoTransition);
+            data.Write(OutState);
+            data.Write(NumDrawables);
+            data.Write(NumFrameControllers);
+            data.Write(NumEvents);
+            data.Write(NumCallbacks);
+            data.Write(OutFrame);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float);

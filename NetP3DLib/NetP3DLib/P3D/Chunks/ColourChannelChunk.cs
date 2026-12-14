@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -88,17 +87,17 @@ public class ColourChannelChunk : ParamChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(Param));
-            data.AddRange(BitConverter.GetBytes(NumFrames));
+            data.Write(Version);
+            data.WriteFourCC(Param);
+            data.Write(NumFrames);
             foreach (var frame in Frames)
-                data.AddRange(BitConverter.GetBytes(frame));
+                data.Write(frame);
             foreach (var value in Values)
-                data.AddRange(BinaryExtensions.GetBytes(value));
+                data.Write(value);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + 4 + sizeof(uint) + sizeof(ushort) * NumFrames + sizeof(uint) * NumValues;

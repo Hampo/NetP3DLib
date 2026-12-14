@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -45,14 +44,14 @@ public class LightGroupChunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(NumLights));
+            data.WriteP3DString(Name);
+            data.Write(NumLights);
             foreach (var light in Lights)
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(light));
+                data.WriteP3DString(light);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength

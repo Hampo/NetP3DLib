@@ -45,13 +45,13 @@ public class TopologyChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumTopology));
+            data.Write(NumTopology);
             foreach (var entry in Topologies)
-                data.AddRange(entry.DataBytes);
+                entry.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + Topology.Size * NumTopology;
@@ -191,17 +191,20 @@ public class TopologyChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)Size);
-
-                data.AddRange(BitConverter.GetBytes(V0));
-                data.AddRange(BitConverter.GetBytes(V1));
-                data.AddRange(BitConverter.GetBytes(V2));
-                data.AddRange(BitConverter.GetBytes(N0));
-                data.AddRange(BitConverter.GetBytes(N1));
-                data.AddRange(BitConverter.GetBytes(N2));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)Size);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.Write(V0);
+            data.Write(V1);
+            data.Write(V2);
+            data.Write(N0);
+            data.Write(N1);
+            data.Write(N2);
         }
 
         public Topology(BinaryReader br)

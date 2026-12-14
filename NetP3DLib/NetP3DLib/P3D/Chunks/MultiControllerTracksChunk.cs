@@ -46,13 +46,13 @@ public class MultiControllerTracksChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumTracks));
+            data.Write(NumTracks);
             foreach (var track in Tracks)
-                data.AddRange(track.DataBytes);
+                track.WriteTo(ref data);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength
@@ -202,15 +202,18 @@ public class MultiControllerTracksChunk : Chunk
         {
             get
             {
-                var data = new List<byte>((int)DataLength);
-
-                data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-                data.AddRange(BitConverter.GetBytes(StartTime));
-                data.AddRange(BitConverter.GetBytes(EndTime));
-                data.AddRange(BitConverter.GetBytes(Scale));
-
-                return [.. data];
+                var data = new ChunkDataWriter((int)DataLength);
+                WriteTo(ref data);
+                return data.ToArray();
             }
+        }
+
+        internal void WriteTo(ref ChunkDataWriter data)
+        {
+            data.WriteP3DString(Name);
+            data.Write(StartTime);
+            data.Write(EndTime);
+            data.Write(Scale);
         }
 
         [Browsable(false)]

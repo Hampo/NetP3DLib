@@ -2,7 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -54,13 +53,13 @@ public class CollisionVolumeChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(ObjectReferenceIndex));
-            data.AddRange(BitConverter.GetBytes(OwnerIndex));
-            data.AddRange(BitConverter.GetBytes(NumSubVolumes));
+            data.Write(ObjectReferenceIndex);
+            data.Write(OwnerIndex);
+            data.Write(NumSubVolumes);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(int) + sizeof(uint);

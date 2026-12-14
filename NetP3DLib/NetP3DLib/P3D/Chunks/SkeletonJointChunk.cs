@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -113,23 +112,22 @@ public class SkeletonJointChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Parent));
-            data.AddRange(BitConverter.GetBytes(DOF));
-            data.AddRange(BitConverter.GetBytes(FreeAxis));
-            data.AddRange(BitConverter.GetBytes(PrimaryAxis));
-            data.AddRange(BitConverter.GetBytes(SecondaryAxis));
-            data.AddRange(BitConverter.GetBytes(TwistAxis));
-            data.AddRange(BinaryExtensions.GetBytes(RestPose));
+            data.WriteP3DString(Name);
+            data.Write(Parent);
+            data.Write(DOF);
+            data.Write(FreeAxis);
+            data.Write(PrimaryAxis);
+            data.Write(SecondaryAxis);
+            data.Write(TwistAxis);
+            data.Write(RestPose);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(int) + sizeof(int) + sizeof(int) + sizeof(int) + sizeof(int) + sizeof(float) * 16;

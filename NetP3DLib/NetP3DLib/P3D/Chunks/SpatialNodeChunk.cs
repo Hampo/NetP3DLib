@@ -1,8 +1,6 @@
 using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
-using System;
-using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
 
@@ -159,25 +157,24 @@ public class SpatialNodeChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
             data.Add((byte)SplitAxis);
-            data.AddRange(BitConverter.GetBytes(SplitPosition));
-            data.AddRange(BitConverter.GetBytes(StaticEntityLimit));
-            data.AddRange(BitConverter.GetBytes(StaticPhysEntityLimit));
-            data.AddRange(BitConverter.GetBytes(IntersectEntityLimit));
-            data.AddRange(BitConverter.GetBytes(DynaPhysEntityLimit));
-            data.AddRange(BitConverter.GetBytes(FenceEntityLimit));
-            data.AddRange(BitConverter.GetBytes(RoadSegmentEntityLimit));
-            data.AddRange(BitConverter.GetBytes(PathSegmentEntityLimit));
-            data.AddRange(BitConverter.GetBytes(AnimEntityLimit));
+            data.Write(SplitPosition);
+            data.Write(StaticEntityLimit);
+            data.Write(StaticPhysEntityLimit);
+            data.Write(IntersectEntityLimit);
+            data.Write(DynaPhysEntityLimit);
+            data.Write(FenceEntityLimit);
+            data.Write(RoadSegmentEntityLimit);
+            data.Write(PathSegmentEntityLimit);
+            data.Write(AnimEntityLimit);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(sbyte) + sizeof(float) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

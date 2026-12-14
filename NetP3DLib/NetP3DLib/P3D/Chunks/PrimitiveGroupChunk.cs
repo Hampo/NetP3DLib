@@ -233,26 +233,25 @@ public class PrimitiveGroupChunk : Chunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ShaderName));
-            data.AddRange(BitConverter.GetBytes((uint)PrimitiveType));
-            data.AddRange(BitConverter.GetBytes((uint)VertexType));
-            data.AddRange(BitConverter.GetBytes(NumVertices));
-            data.AddRange(BitConverter.GetBytes(NumIndices));
-            data.AddRange(BitConverter.GetBytes(NumMatrices));
-            data.AddRange(BitConverter.GetBytes(MemoryImaged));
-            data.AddRange(BitConverter.GetBytes(Optimized));
-            data.AddRange(BitConverter.GetBytes(VertexAnimated));
-            data.AddRange(BitConverter.GetBytes(VertexAnimationMask));
+            data.Write(Version);
+            data.WriteP3DString(ShaderName);
+            data.Write((uint)PrimitiveType);
+            data.Write((uint)VertexType);
+            data.Write(NumVertices);
+            data.Write(NumIndices);
+            data.Write(NumMatrices);
+            data.Write(MemoryImaged);
+            data.Write(Optimized);
+            data.Write(VertexAnimated);
+            data.Write(VertexAnimationMask);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(ShaderName) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint);

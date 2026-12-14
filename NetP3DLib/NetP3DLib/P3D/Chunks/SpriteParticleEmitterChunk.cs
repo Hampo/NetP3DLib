@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -189,29 +188,28 @@ public class SpriteParticleEmitterChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(ShaderName));
-            data.AddRange(BitConverter.GetBytes(UpdateMode));
-            data.AddRange(BitConverter.GetBytes(ZTest));
-            data.AddRange(BitConverter.GetBytes(ZWrite));
-            data.AddRange(BitConverter.GetBytes(MaxParticles));
-            data.AddRange(BitConverter.GetBytes(InfiniteLife));
-            data.AddRange(BitConverter.GetBytes(NumTextureFrames));
-            data.AddRange(BitConverter.GetBytes(TextureFrameRate));
-            data.AddRange(BitConverter.GetBytes(InitialAngle));
-            data.AddRange(BitConverter.GetBytes(InitialAngleVariance));
-            data.AddRange(BitConverter.GetBytes(TranslationalCohesion));
-            data.AddRange(BitConverter.GetBytes(RotationalCohesion));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteP3DString(ShaderName);
+            data.Write(UpdateMode);
+            data.Write(ZTest);
+            data.Write(ZWrite);
+            data.Write(MaxParticles);
+            data.Write(InfiniteLife);
+            data.Write(NumTextureFrames);
+            data.Write(TextureFrameRate);
+            data.Write(InitialAngle);
+            data.Write(InitialAngleVariance);
+            data.Write(TranslationalCohesion);
+            data.Write(RotationalCohesion);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + BinaryExtensions.GetP3DStringLength(ShaderName) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(float) + sizeof(float);

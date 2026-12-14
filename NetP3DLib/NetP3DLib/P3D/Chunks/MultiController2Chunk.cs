@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
 using NetP3DLib.P3D.Types;
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -100,18 +99,18 @@ public class MultiController2Chunk : NamedChunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(Version));
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BinaryExtensions.GetFourCCBytes(CycleMode));
-            data.AddRange(BitConverter.GetBytes(NumCycles));
-            data.AddRange(BitConverter.GetBytes(InfiniteCycle));
-            data.AddRange(BitConverter.GetBytes(NumFrames));
-            data.AddRange(BitConverter.GetBytes(FrameRate));
-            data.AddRange(BitConverter.GetBytes(NumTracks));
+            data.Write(Version);
+            data.WriteP3DString(Name);
+            data.WriteFourCC(CycleMode);
+            data.Write(NumCycles);
+            data.Write(InfiniteCycle);
+            data.Write(NumFrames);
+            data.Write(FrameRate);
+            data.Write(NumTracks);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + BinaryExtensions.GetP3DStringLength(Name) + 4 + sizeof(uint) + sizeof(uint) + sizeof(float) + sizeof(float) + sizeof(uint);

@@ -4,7 +4,6 @@ using NetP3DLib.P3D.Collections;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Exceptions;
 using NetP3DLib.P3D.Extensions;
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -46,13 +45,13 @@ public class PathChunk : Chunk
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BitConverter.GetBytes(NumPositions));
+            data.Write(NumPositions);
             foreach (var pos in Positions)
-                data.AddRange(BinaryExtensions.GetBytes(pos));
+                data.Write(pos);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => sizeof(uint) + sizeof(float) * 3 * NumPositions;

@@ -2,8 +2,6 @@ using NetP3DLib.IO;
 using NetP3DLib.P3D.Attributes;
 using NetP3DLib.P3D.Enums;
 using NetP3DLib.P3D.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace NetP3DLib.P3D.Chunks;
@@ -97,22 +95,21 @@ public class RoadDataSegmentChunk : NamedChunk
         }
     }
     
-
     public override byte[] DataBytes
     {
         get
         {
-            var data = new List<byte>((int)DataLength);
+            var data = new ChunkDataWriter((int)DataLength);
 
-            data.AddRange(BinaryExtensions.GetP3DStringBytes(Name));
-            data.AddRange(BitConverter.GetBytes(Type));
-            data.AddRange(BitConverter.GetBytes(Lanes));
-            data.AddRange(BitConverter.GetBytes(_hasShoulder));
-            data.AddRange(BinaryExtensions.GetBytes(Direction));
-            data.AddRange(BinaryExtensions.GetBytes(Top));
-            data.AddRange(BinaryExtensions.GetBytes(Bottom));
+            data.WriteP3DString(Name);
+            data.Write(Type);
+            data.Write(Lanes);
+            data.Write(_hasShoulder);
+            data.Write(Direction);
+            data.Write(Top);
+            data.Write(Bottom);
 
-            return [.. data];
+            return data.ToArray();
         }
     }
     public override uint DataLength => BinaryExtensions.GetP3DStringLength(Name) + sizeof(uint) + sizeof(uint) + sizeof(uint) + sizeof(float) * 3 + sizeof(float) * 3 + sizeof(float) * 3;
