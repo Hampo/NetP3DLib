@@ -151,7 +151,7 @@ public static partial class ChunkLoader
         var hasModifiedChunks = modifiedChunks is not null;
         var hasModifiedHeaderSizeChunks = modifiedHeaderSizeChunks is not null;
         var hasSnapshots = snapshots is not null;
-        if (hasModifiedChunks || hasModifiedHeaderSizeChunks || hasSnapshots)
+        if (hasModifiedChunks || hasSnapshots)
 		{
 			if (headerSize > int.MaxValue)
 				throw new InvalidDataException($"Chunk header is too large: {headerSize} bytes.");
