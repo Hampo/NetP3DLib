@@ -25,11 +25,12 @@ public static partial class ChunkLoader
     public static HashSet<uint> UnknownChunks = [];
 #endif
 
-	internal readonly record struct ChunkSnapshot(Chunk Chunk, uint OriginalHeaderSize, byte[] OriginalData)
+	internal readonly record struct ChunkSnapshot(Chunk Chunk, uint OriginalHeaderSize, byte[] OriginalData, bool HeaderOverread)
     {
         public readonly Chunk Chunk = Chunk;
         public readonly uint OriginalHeaderSize = OriginalHeaderSize;
         public readonly byte[] OriginalData = OriginalData;
+        public readonly bool HeaderOverread = HeaderOverread;
     }
 
 	static ChunkLoader()
@@ -134,11 +135,11 @@ public static partial class ChunkLoader
     /// </summary>
     /// <param name="br">The <see cref="BinaryReader"/> to read from. <see cref="EndianAwareBinaryReader"/> is preferred.</param>
     /// <returns>A known chunk class if one exists in <see cref="ChunkTypes"/>, or <see cref="UnknownChunk"/> otherwise.</returns>
-    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null) => LoadChunkCore(br, out bytesRead, modifiedChunks, modifiedHeaderSizeChunks, null);
+    public static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null, ICollection<TrailingData>? trailingData = null) => LoadChunkCore(br, out bytesRead, modifiedChunks, modifiedHeaderSizeChunks, null, trailingData);
 
-    internal static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<ChunkSnapshot>? snapshots = null) => LoadChunkCore(br, out bytesRead, null, null, snapshots);
+    internal static Chunk LoadChunk(EndianAwareBinaryReader br, out uint bytesRead, ICollection<ChunkSnapshot>? snapshots = null, ICollection<TrailingData>? trailingData = null) => LoadChunkCore(br, out bytesRead, null, null, snapshots, trailingData);
 
-    private static Chunk LoadChunkCore(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null, ICollection<ChunkSnapshot>? snapshots = null)
+    private static Chunk LoadChunkCore(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null, ICollection<ChunkSnapshot>? snapshots = null, ICollection<TrailingData>? trailingData = null)
     {
         uint chunkId = br.ReadUInt32();
         uint headerSize = br.ReadUInt32() - P3DFile.HEADER_SIZE;
@@ -165,6 +166,7 @@ public static partial class ChunkLoader
 		}
 
         uint actualHeaderSize;
+        var headerOverread = false;
         if (ChunkTypes.TryGetValue(chunkId, out var entry))
         {
             try
@@ -178,10 +180,11 @@ public static partial class ChunkLoader
 
                 var actualEndPos = br.BaseStream.Position;
 
-                if (actualEndPos > expectedEndPos)
-                    throw new InvalidDataException($"Chunk {c} read {actualEndPos - expectedEndPos} bytes past its header boundary.");
+				//if (actualEndPos > expectedEndPos)
+				//    throw new InvalidDataException($"Chunk {c} read {actualEndPos - expectedEndPos} bytes past its header boundary.");
 
-                actualHeaderSize = (uint)(actualEndPos - startPos);
+				headerOverread = actualEndPos > expectedEndPos;
+				actualHeaderSize = (uint)(actualEndPos - startPos);
             }
             catch (Exception ex)
             {
@@ -211,6 +214,15 @@ public static partial class ChunkLoader
             c.Children = new(c, (int)((chunkSize - bytesRead) / 12));
             while (bytesRead < chunkSize)
             {
+                var remaining = chunkSize - bytesRead;
+
+                if (remaining < P3DFile.HEADER_SIZE)
+                {
+                    SkipTrailingData(br, remaining, c, trailingData);
+                    bytesRead += remaining;
+                    break;
+                }
+
                 Chunk subChunk = LoadChunkCore(br, out var childBytesRead, modifiedChunks, modifiedHeaderSizeChunks, snapshots);
 
                 if (childBytesRead == 0)
@@ -223,21 +235,33 @@ public static partial class ChunkLoader
 
         if (snapshots is not null)
         {
-            snapshots.Add(new(c, headerSize, originalData!));
+            snapshots.Add(new(c, headerSize, originalData!, headerOverread));
         }
         else
         {
 			if (hasModifiedChunks && !ListHelper.ByteArraysEqual(originalData!, c.DataBytes))
 				modifiedChunks!.Add(c);
 
-			if (hasModifiedHeaderSizeChunks && headerSize != c.HeaderSize)
+			if (hasModifiedHeaderSizeChunks && (headerOverread || headerSize != c.HeaderSize))
 				modifiedHeaderSizeChunks!.Add(c);
 		}
 
         return c;
     }
 
-    private static IReadOnlyList<Type> GetTypesInNamespace(Assembly assembly, string nameSpace)
+	internal static void SkipTrailingData(EndianAwareBinaryReader br, uint count, Chunk? parentChunk, ICollection<TrailingData>? trailingData)
+	{
+		var offset = br.BaseStream.Position;
+
+		var data = br.ReadBytes(checked((int)count));
+
+		if (data.Length != count)
+			throw new EndOfStreamException("Unexpected end of stream while reading trailing data.");
+
+		trailingData?.Add(new(parentChunk, offset, data));
+	}
+
+	private static IReadOnlyList<Type> GetTypesInNamespace(Assembly assembly, string nameSpace)
     {
         var types = new List<Type>();
         try
