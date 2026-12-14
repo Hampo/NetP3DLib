@@ -25,10 +25,10 @@ public static partial class ChunkLoader
     public static HashSet<uint> UnknownChunks = [];
 #endif
 
-	internal readonly record struct ChunkSnapshot(Chunk Chunk, uint OriginalHeaderSize, byte[] OriginalData, bool HeaderOverread)
+	internal readonly record struct ChunkSnapshot(Chunk Chunk, uint OriginalDataLength, byte[] OriginalData, bool HeaderOverread)
     {
         public readonly Chunk Chunk = Chunk;
-        public readonly uint OriginalHeaderSize = OriginalHeaderSize;
+        public readonly uint OriginalDataLength = OriginalDataLength;
         public readonly byte[] OriginalData = OriginalData;
         public readonly bool HeaderOverread = HeaderOverread;
     }
@@ -142,7 +142,7 @@ public static partial class ChunkLoader
     private static Chunk LoadChunkCore(EndianAwareBinaryReader br, out uint bytesRead, ICollection<Chunk>? modifiedChunks = null, ICollection<Chunk>? modifiedHeaderSizeChunks = null, ICollection<ChunkSnapshot>? snapshots = null, ICollection<TrailingData>? trailingData = null)
     {
         uint chunkId = br.ReadUInt32();
-        uint headerSize = br.ReadUInt32() - P3DFile.HEADER_SIZE;
+        uint dataSize = br.ReadUInt32() - P3DFile.HEADER_SIZE;
         uint chunkSize = br.ReadUInt32();
 
         Chunk c;
@@ -153,20 +153,20 @@ public static partial class ChunkLoader
         var hasSnapshots = snapshots is not null;
         if (hasModifiedChunks || hasSnapshots)
 		{
-			if (headerSize > int.MaxValue)
-				throw new InvalidDataException($"Chunk header is too large: {headerSize} bytes.");
+			if (dataSize > int.MaxValue)
+				throw new InvalidDataException($"Chunk header is too large: {dataSize} bytes.");
 
             var dataStart = br.BaseStream.Position;
-			originalData = br.ReadBytes((int)headerSize);
+			originalData = br.ReadBytes((int)dataSize);
 
-			if ((uint)originalData.Length != headerSize)
+			if ((uint)originalData.Length != dataSize)
 				throw new EndOfStreamException("Unexpected end of stream while reading chunk data.");
 
 			br.BaseStream.Position = dataStart;
 		}
 
-        uint actualHeaderSize;
-        var headerOverread = false;
+        uint actualDataSize;
+        var dataOverread = false;
         if (ChunkTypes.TryGetValue(chunkId, out var entry))
         {
             try
@@ -174,41 +174,41 @@ public static partial class ChunkLoader
                 var (chunkType, chunkConstructor) = entry;
 
                 var startPos = br.BaseStream.Position;
-                var expectedEndPos = startPos + headerSize;
+                var expectedEndPos = startPos + dataSize;
 
-                c = chunkConstructor(br, headerSize);
+                c = chunkConstructor(br, dataSize);
 
                 var actualEndPos = br.BaseStream.Position;
 
 				//if (actualEndPos > expectedEndPos)
 				//    throw new InvalidDataException($"Chunk {c} read {actualEndPos - expectedEndPos} bytes past its header boundary.");
 
-				headerOverread = actualEndPos > expectedEndPos;
-				actualHeaderSize = (uint)(actualEndPos - startPos);
+				dataOverread = actualEndPos > expectedEndPos;
+				actualDataSize = (uint)(actualEndPos - startPos);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error reading chunk data.\nChunk ID: 0x{chunkId:X}\nHeader size: {headerSize}\nChunk size: {chunkSize}", ex);
+                throw new Exception($"Error reading chunk data.\nChunk ID: 0x{chunkId:X}\nHeader size: {dataSize}\nChunk size: {chunkSize}", ex);
             }
         }
         else
         {
-            c = new UnknownChunk(chunkId, br.ReadBytes((int)headerSize));
-            actualHeaderSize = headerSize;
+            c = new UnknownChunk(chunkId, br.ReadBytes((int)dataSize));
+            actualDataSize = dataSize;
 #if DEBUG
             UnknownChunks.Add(chunkId);
 #endif
         }
 
 #if DEBUG
-        if (headerSize != actualHeaderSize)
+        if (dataSize != actualDataSize)
         {
             if (chunkId != (uint)ChunkIdentifier.Physics_Object && chunkId != (uint)ChunkIdentifier.Animation_Header)
                 Debugger.Break();
         }
 #endif
 
-        bytesRead = actualHeaderSize + P3DFile.HEADER_SIZE;
+        bytesRead = actualDataSize + P3DFile.HEADER_SIZE;
         if (bytesRead < chunkSize)
         {
             c.Children = new(c, (int)((chunkSize - bytesRead) / 12));
@@ -235,14 +235,14 @@ public static partial class ChunkLoader
 
         if (snapshots is not null)
         {
-            snapshots.Add(new(c, headerSize, originalData!, headerOverread));
+            snapshots.Add(new(c, dataSize, originalData!, dataOverread));
         }
         else
         {
 			if (hasModifiedChunks && !ListHelper.ByteArraysEqual(originalData!, c.DataBytes))
 				modifiedChunks!.Add(c);
 
-			if (hasModifiedHeaderSizeChunks && (headerOverread || headerSize != c.HeaderSize))
+			if (hasModifiedHeaderSizeChunks && (dataOverread || dataSize != c.DataLength))
 				modifiedHeaderSizeChunks!.Add(c);
 		}
 

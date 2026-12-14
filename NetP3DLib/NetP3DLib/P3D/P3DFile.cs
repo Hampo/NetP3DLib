@@ -247,7 +247,7 @@ public class P3DFile
 					if (modifiedChunks is not null && !ListHelper.ByteArraysEqual(snapshot.OriginalData, snapshot.Chunk.DataBytes))
 						modifiedChunks.Add(snapshot.Chunk);
 
-					if (modifiedHeaderSizeChunks is not null && (snapshot.HeaderOverread || snapshot.OriginalHeaderSize != snapshot.Chunk.HeaderSize))
+					if (modifiedHeaderSizeChunks is not null && (snapshot.HeaderOverread || snapshot.OriginalDataLength != snapshot.Chunk.DataLength))
 						modifiedHeaderSizeChunks.Add(snapshot.Chunk);
 				}
 			}
