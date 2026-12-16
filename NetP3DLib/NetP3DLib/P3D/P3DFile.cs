@@ -648,15 +648,25 @@ public class P3DFile
 
     public uint GetChunkCount(uint chunkID) => _chunkCounts.TryGetValue(chunkID, out var count) ? count : 0;
 
-    private void ProcessAddedChunk(Chunk chunk)
+	private static IEnumerable<Type> GetChunkTypeHierarchy(Type type)
+	{
+		for (Type? current = type;
+			 current != null && typeof(Chunk).IsAssignableFrom(current);
+			 current = current.BaseType)
+		{
+			yield return current;
+		}
+	}
+
+	private void ProcessAddedChunk(Chunk chunk)
     {
         if (_chunkCounts.ContainsKey(chunk.ID))
             _chunkCounts[chunk.ID]++;
         else
             _chunkCounts[chunk.ID] = 1;
 
-        var chunkType = chunk.GetType();
-        ListHelper.InsertSorted(_chunksByType, chunkType, chunk);
+		foreach (var type in GetChunkTypeHierarchy(chunk.GetType()))
+			ListHelper.InsertSorted(_chunksByType, type, chunk);
 
         if (chunk is NamedChunk namedChunk)
             AddNamedChunk(namedChunk);
@@ -671,8 +681,13 @@ public class P3DFile
         else
             _chunkCounts[chunk.ID]--;
 
-        var chunkType = chunk.GetType();
-        ListHelper.CleanListInDictionary(_chunksByType, chunkType);
+		foreach (var type in GetChunkTypeHierarchy(chunk.GetType()))
+		{
+			if (_chunksByType.TryGetValue(type, out var chunks))
+				chunks.Remove(chunk);
+
+			ListHelper.CleanListInDictionary(_chunksByType, type);
+		}
 
         if (chunk is NamedChunk namedChunk)
             RemoveNamedChunk(namedChunk);
