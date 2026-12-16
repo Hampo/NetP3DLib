@@ -303,38 +303,22 @@ public class P3DFile
         for (var i = 0; i < ChunkSortPriority.Count; i++)
             priorityMap[ChunkSortPriority[i]] = i;
 
-        List<ChunkGroup> groups = new(_chunksByType.Count);
-        foreach (var entry in _chunksByType)
-        {
-            var type = entry.Key;
-            var list = entry.Value;
+		Dictionary<uint, List<Chunk>> byId = [];
+		foreach (var chunk in Chunks)
+		{
+			if (!byId.TryGetValue(chunk.ID, out var list))
+			{
+				list = [];
+				byId[chunk.ID] = list;
+			}
+			list.Add(chunk);
+		}
 
-            if (list.Count == 0)
-                continue;
+		List<ChunkGroup> groups = new(byId.Count);
+		foreach (var kv in byId)
+			groups.Add(new(kv.Key, kv.Value));
 
-            if (ChunkLoader.ChunkTypeMap.TryGetValue(type, out var id))
-            {
-                groups.Add(new(id, list));
-            }
-            else
-            {
-                Dictionary<uint, List<Chunk>> subGroups = [];
-                foreach (var chunk in list)
-                {
-                    if (!subGroups.TryGetValue(chunk.ID, out var subList))
-                    {
-                        subList = [];
-                        subGroups[chunk.ID] = subList;
-                    }
-                    subList.Add(chunk);
-                }
-
-                foreach (var subGroup in subGroups)
-                    groups.Add(new(subGroup.Key, subGroup.Value));
-            }
-        }
-
-        groups.Sort((a, b) =>
+		groups.Sort((a, b) =>
         {
             var aInList = priorityMap.TryGetValue(a.Id, out int indexA);
             var bInList = priorityMap.TryGetValue(b.Id, out int indexB);
